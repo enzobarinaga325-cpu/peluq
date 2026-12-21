@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { Button, Card, Input, Label } from "@/components/ui";
 
@@ -39,6 +39,7 @@ export function Login() {
             {loading ? "Ingresando..." : "Ingresar"}
           </Button>
         </form>
+        <p className="mt-4 text-center text-sm text-zinc-500">¿Tenés una peluquería? <Link to="/registro" className="underline">Crear cuenta</Link></p>
       </Card>
     </div>
   );

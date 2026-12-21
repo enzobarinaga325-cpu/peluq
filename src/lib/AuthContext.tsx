@@ -3,7 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 
 export type StaffRole = "owner" | "staff";
-export type StaffProfile = { role: StaffRole; employeeId: string | null };
+export type StaffProfile = { role: StaffRole; employeeId: string | null; salonId: string | null };
 
 type AuthContextValue = {
   session: Session | null;
@@ -11,14 +11,15 @@ type AuthContextValue = {
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 async function loadProfile(userId: string): Promise<StaffProfile | null> {
-  const { data } = await supabase.from("staff_profiles").select("role, employee_id").eq("user_id", userId).maybeSingle();
+  const { data } = await supabase.from("staff_profiles").select("role, employee_id, salon_id").eq("user_id", userId).maybeSingle();
   if (!data) return null;
-  return { role: data.role as StaffRole, employeeId: data.employee_id };
+  return { role: data.role as StaffRole, employeeId: data.employee_id, salonId: data.salon_id };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -48,7 +49,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   }
 
-  return <AuthContext.Provider value={{ session, profile, loading, signIn, signOut }}>{children}</AuthContext.Provider>;
+  async function refreshProfile() {
+    const { data } = await supabase.auth.getSession();
+    setProfile(data.session ? await loadProfile(data.session.user.id) : null);
+  }
+
+  return <AuthContext.Provider value={{ session, profile, loading, signIn, signOut, refreshProfile }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

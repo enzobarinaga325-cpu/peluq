@@ -10,12 +10,15 @@ export function Home() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // La página de inicio muestra la peluquería principal; las demás tienen su propio link /p/<link>
     supabase
-      .from("employees")
-      .select("*")
-      .eq("active", true)
-      .order("name")
-      .then(({ data }) => {
+      .from("salons")
+      .select("id")
+      .eq("is_default", true)
+      .maybeSingle()
+      .then(async ({ data: salon }) => {
+        if (!salon) { setLoading(false); return; }
+        const { data } = await supabase.from("employees").select("*").eq("active", true).eq("salon_id", salon.id).order("name");
         setEmployees(data ?? []);
         setLoading(false);
       });

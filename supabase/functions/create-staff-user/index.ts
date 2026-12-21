@@ -56,15 +56,15 @@ Deno.serve(async (req) => {
 
     const { data: callerProfile } = await admin
       .from("staff_profiles")
-      .select("role")
+      .select("role, salon_id")
       .eq("user_id", userData.user.id)
       .maybeSingle();
     if (callerProfile?.role !== "owner") {
       return json({ error: "Solo el dueño puede crear accesos" }, 403);
     }
 
-    const { data: employee } = await admin.from("employees").select("id").eq("id", employee_id).maybeSingle();
-    if (!employee) return json({ error: "Empleado inválido" }, 400);
+    const { data: employee } = await admin.from("employees").select("id, salon_id").eq("id", employee_id).maybeSingle();
+    if (!employee || employee.salon_id !== callerProfile.salon_id) return json({ error: "Empleado inválido" }, 400);
 
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
       email,
@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
 
     const { error: profileErr } = await admin
       .from("staff_profiles")
-      .upsert({ user_id: created.user.id, role: "staff", employee_id });
+      .upsert({ user_id: created.user.id, role: "staff", employee_id, salon_id: callerProfile.salon_id });
     if (profileErr) throw profileErr;
 
     return json({ ok: true });
