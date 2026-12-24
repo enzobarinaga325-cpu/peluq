@@ -1,0 +1,10 @@
+{
+  "name": "Zenka", "short_name": "Zenka", "description": "Tu agenda de turnos", "lang": "es-AR",
+  "id": "/panel", "start_url": "/panel", "scope": "/", "display": "standalone",
+  "background_color": "#0a0a0a", "theme_color": "#0a0a0a",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

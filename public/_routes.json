@@ -1,0 +1,1 @@
+{ "version": 1, "include": ["/*"], "exclude": ["/", "/assets/*", "/panel", "/panel/*", "/ingresar", "/gestion", "/favicon.svg", "/icono-180.png", "/icono-192.png", "/icono-512.png", "/compartir.jpg", "/sacar-turno.jpg", "/portada.webp", "/cartel.webp", "/panel.webmanifest"] }

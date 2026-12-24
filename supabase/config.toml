@@ -1,4 +1,5 @@
 project_id = "dmtphbmklmbpjbstxvwq"
 
-[functions.create-staff-user]
-verify_jwt = true
+# El alta la hace alguien que todavía no tiene cuenta. Los permisos se controlan adentro de la función.
+[functions.cuentas]
+verify_jwt = false

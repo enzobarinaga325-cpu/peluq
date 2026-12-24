@@ -1,4 +1,5 @@
-export type Employee = {
+/** Un peluquero: su página y su panel. En la base la tabla se sigue llamando `employees`. */
+export type Barbero = {
   id: string;
   slug: string;
   name: string;
@@ -7,6 +8,11 @@ export type Employee = {
   background_url: string | null;
   active: boolean;
   created_at: string;
+  // Estos llegan con la migración de diciembre de 2026; sin ella no vienen y la app usa lo de siempre.
+  color?: string | null;
+  address?: string | null;
+  instagram?: string | null;
+  paused?: boolean | null;
 };
 
 export type Service = {
@@ -37,21 +43,23 @@ export type ScheduleException = {
   end_time: string | null;
 };
 
-export type AppointmentStatus = "confirmado" | "completado" | "cancelado";
-
 export type Appointment = {
   id: string;
   employee_id: string;
-  service_id: string;
+  service_id: string | null;
   recurring_id: string | null;
   client_name: string;
   client_phone: string;
   date: string;
   start_time: string;
   end_time: string;
-  status: AppointmentStatus;
+  status: "confirmado" | "completado" | "cancelado";
   price: number | null;
   created_at: string;
+  // También de esa migración: de dónde vino y, si se canceló, cuándo y quién.
+  source?: "web" | "panel" | null;
+  cancelled_at?: string | null;
+  cancelled_by?: "cliente" | "panel" | null;
 };
 
 export type RecurringAppointment = {
@@ -66,9 +74,11 @@ export type RecurringAppointment = {
   created_at: string;
 };
 
-export type BusySlot = {
+export type BusySlot = { employee_id: string; date: string; start_time: string; end_time: string };
+
+export type Plan = {
   employee_id: string;
-  date: string;
-  start_time: string;
-  end_time: string;
+  status: "trial" | "active" | "suspended";
+  trial_ends_at: string | null;
+  created_at: string;
 };

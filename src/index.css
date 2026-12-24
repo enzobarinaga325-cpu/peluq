@@ -1,12 +1,115 @@
 @import "tailwindcss";
 
-html, body, #root {
-  height: 100%;
+/*
+ * Zenka: una barbería de noche. Negro, títulos blancos enormes y angostos, fotos en blanco y negro.
+ * El blanco es lo que se toca. El único color son las franjas del poste, y las elige cada peluquero (lib/franja.ts).
+ * La letra es Mona Sans recortada (licencia OFL, en src/letra): por la licencia lleva otro nombre.
+ */
+@font-face { font-family: "Zenka"; src: url("./letra/zenka.woff2") format("woff2"); font-weight: 500 900; font-stretch: 75% 100%; font-display: block; }
+@font-face { font-family: "Zenka Alta"; src: url("./letra/zenka-alta.woff2") format("woff2"); font-display: block; } /* solo para dibujar el cartel */
+
+:root {
+  color-scheme: dark;
+  --fondo: #0a0a0a;
+  --panel: #171717;
+  --realce: #232323;
+  --campo: #171717;
+  --linea: #2c2c2c;
+  --borde: #757575;
+  --tinta: #fff;
+  --suave: #a6a6a6;
+  --bien: #5fd38a;
+  --ojo: #ffb84d;
+  --mal: #ff7a70;
+  --franja: #e5202b;
 }
 
-body {
-  margin: 0;
-  background-color: #fafaf9;
-  color: #18181b;
-  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+@theme inline {
+  --color-*: initial;
+  --color-fondo: var(--fondo);
+  --color-panel: var(--panel);
+  --color-realce: var(--realce);
+  --color-campo: var(--campo);
+  --color-linea: var(--linea);
+  --color-borde: var(--borde);
+  --color-tinta: var(--tinta);
+  --color-suave: var(--suave);
+  --color-bien: var(--bien);
+  --color-ojo: var(--ojo);
+  --color-mal: var(--mal);
+  --color-franja: var(--franja);
+  --color-black: #000;
+  --color-white: #fff;
+  --font-sans: "Zenka", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-canto: 14px;
+  --radius-campo: 12px;
+  --radius-hoja: 26px;
+  --animate-subir: subir 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-bajar: bajar 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-aparecer: aparecer 0.5s ease-out backwards;
+}
+@keyframes subir { from { transform: translateY(24px); opacity: 0; } }
+@keyframes bajar { from { transform: translateY(-100%); } }
+@keyframes aparecer { from { opacity: 0; transform: translateY(10px); } }
+
+@layer base {
+  html { background: var(--fondo); color: var(--tinta); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 17px; font-weight: 500; line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  /* El tope de ancho va acá: puesto en body, el iPhone igual deja correr la página para el costado. */
+  #root { position: relative; overflow-x: clip; }
+  *, ::before, ::after { border-color: var(--linea); }
+  /* Menos de 16px y el iPhone agranda la página al tocar el campo. */
+  input, select, textarea { font-size: 18px; }
+  button, a, summary, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), summary, select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+@layer components {
+  /* El interlineado deja lugar para los acentos de las mayúsculas. */
+  .titulo { font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: -0.012em; line-height: 1.04; }
+  .numero { font-weight: 800; font-stretch: 80%; letter-spacing: -0.01em; }
+
+  /* Las franjas de barbería, para una tira angosta. */
+  .franjas { background: repeating-linear-gradient(115deg, #fff 0 14px, var(--franja) 14px 28px, #fff 28px 42px, #0a0a0a 42px 56px); }
+  .poste-gira { animation: girar 2.6s linear infinite; }
+
+  /* Una tarjeta blanca, para lo que importa ahora. Adentro, los colores se dan vuelta. */
+  .blanca { --fondo: #fff; --panel: #f1f1f1; --realce: #e9e9e9; --campo: #f1f1f1; --linea: #dcdcdc; --borde: #767676; --tinta: #0a0a0a; --suave: #5c5c5c; --bien: #11703a; --ojo: #8a5200; --mal: #c0231b; background: #fff; color: #0a0a0a; }
+  /* Lo que se abre por encima va un tono más claro, para que se despegue del fondo. */
+  .encima { --realce: #2b2b2b; --campo: #262626; --linea: #333; --borde: #808080; }
+
+  /* El aire arriba del nombre, para que en cualquier celular se lleguen a ver los horarios. */
+  .aire { padding-top: clamp(74px, calc(29svh - 76px), 230px); }
+
+  /* Lista de renglones con una línea fina entre uno y otro. */
+  .lista > * + * { border-top: 1px solid var(--linea); }
+
+  /* El calendario es el de cada teléfono: el campo va invisible encima del día escrito en grande. */
+  .calendario { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .calendario::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+  /* En el iPhone, la fecha y la hora vienen centradas y con un ancho propio. */
+  input[type="time"], input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; }
+  input::-webkit-date-and-time-value { text-align: left; }
+  /* En Android el relojito crece con la letra y tapaba la hora en los teléfonos angostos. */
+  input[type="time"]::-webkit-calendar-picker-indicator { font-size: 1.3rem; margin-left: 0.25rem; padding: 0; }
+  .boton > svg { flex-shrink: 0; }
+
+  .rayado { background-image: repeating-linear-gradient(115deg, transparent 0 9px, var(--linea) 9px 10px); }
+  /* Mientras guarda, al botón le corren las franjas por atrás. */
+  [aria-busy="true"].boton { opacity: 1; background-image: repeating-linear-gradient(115deg, rgb(127 127 127 / 0.28) 0 14px, transparent 14px 28px); background-size: 30.9px 100%; animation: correr 0.7s linear infinite; }
+}
+@keyframes girar { to { transform: translateY(var(--paso)); } }
+@keyframes correr { to { background-position: 30.9px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* El cartel se imprime solo, sin el resto de la pantalla. */
+@media print {
+  @page { margin: 0; }
+  body * { visibility: hidden; }
+  .imprimible { visibility: visible; position: fixed; inset: 0; margin: auto; width: 100vw !important; max-width: none !important; height: 100vh; object-fit: contain; border: 0 !important; border-radius: 0 !important; }
 }
