@@ -1,55 +1,30 @@
-import { useEffect, useMemo, useState } from "react";
-import { FileSpreadsheet, LogOut, MessageCircle, SquarePlus } from "lucide-react";
-import { Boton, cx, estiloBoton } from "@/components/ui";
+import { useMemo } from "react";
+import { FileSpreadsheet, LogOut, SquarePlus } from "lucide-react";
+import { Boton } from "@/components/ui";
 import { CambiarClave } from "@/components/CambiarClave";
-import { cuantos, plata } from "@/lib/formato";
+import { cuantos } from "@/lib/formato";
 import { useHistoria } from "@/lib/datos";
 import { mandarArchivo } from "@/lib/compartir";
 import { planilla } from "@/lib/planilla";
-import { cargarConfig, type Config } from "@/lib/publico";
 import { salir, useSesion } from "@/lib/sesion";
-import { enlaceWhatsapp } from "@/lib/telefono";
-import { diasEntre } from "@/lib/tiempo";
-import { MARCA } from "@/lib/marca";
 import { useTitulo } from "@/lib/useTitulo";
-import type { Plan } from "@/lib/types";
 import { Cuerpo, Encabezado } from "../Encabezado";
 import { usePanel } from "../contexto";
+import { MiPlan } from "./MiPlan";
 
 export function Cuenta() {
   useTitulo("Mi cuenta");
-  const { base: { plan, barbero }, hoy, soporte } = usePanel();
+  const { base: { plan }, soporte } = usePanel();
   const sesion = useSesion();
   return (
     <>
       <Encabezado titulo="Mi cuenta" detalle={!soporte && sesion.cual === "adentro" ? sesion.mail : undefined} volver="/panel/ajustes" />
-      <Cuerpo className="grid max-w-3xl gap-11">
-        {plan && <MiPlan plan={plan} nombre={barbero.name} hoy={hoy} />}
+      <Cuerpo ancho="max-w-3xl" className="grid gap-11">
+        {plan && <MiPlan plan={plan} />}
         <MiCopia />
         {!soporte && <><PantallaDeInicio /><div className="grid gap-2.5 sm:max-w-md"><CambiarClave /><Boton v="gris" onClick={salir}><LogOut className="size-5.5" aria-hidden="true" /> Salir de mi cuenta</Boton></div></>}
       </Cuerpo>
     </>
-  );
-}
-
-function MiPlan({ plan, nombre, hoy }: { plan: Plan; nombre: string; hoy: string }) {
-  const [config, setConfig] = useState<Config | null>(null);
-  useEffect(() => { cargarConfig().then(setConfig); }, []);
-  const quedan = plan.trial_ends_at ? diasEntre(hoy, plan.trial_ends_at.slice(0, 10)) : 0;
-  const alDia = plan.status === "active";
-  return (
-    <section className={cx("overflow-hidden rounded-[18px]", alDia ? "bg-panel" : "blanca")}>
-      <div className="franjas h-2.5" aria-hidden="true" />
-      <div className="p-5">
-      <h2 className="titulo text-[2.3rem]">{alDia ? "Tu plan está al día" : plan.status === "suspended" ? "Tu página está en pausa" : quedan > 1 ? `Te quedan ${quedan} días de prueba` : quedan === 1 ? "Mañana termina tu prueba" : quedan === 0 ? "Hoy termina tu prueba" : "Se terminó tu prueba"}</h2>
-      {!alDia && (
-        <>
-          <p className="mt-2 text-suave">{plan.status === "suspended" ? "Los clientes no pueden sacar turno. Tu agenda y tus clientes siguen guardados." : config?.precio ? `Después son ${plata(config.precio)} por mes, con todo incluido.` : "Tenés todo incluido. Cuando quieras seguir, escribinos."}</p>
-          {config?.whatsapp && <a href={enlaceWhatsapp(config.whatsapp, `Hola, quiero ${plan.status === "suspended" ? "activar" : "seguir con"} ${MARCA} en ${nombre}.`)} target="_blank" rel="noreferrer" className={cx(estiloBoton(), "mt-5 w-full sm:max-w-md")}><MessageCircle className="size-5.5" aria-hidden="true" /> {plan.status === "suspended" ? "Activarla" : "Quiero seguir"}</a>}
-        </>
-      )}
-      </div>
-    </section>
   );
 }
 

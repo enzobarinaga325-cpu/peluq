@@ -23,7 +23,7 @@ export function Servicios() {
   return (
     <>
       <Encabezado titulo="Servicios y precios" volver="/panel/ajustes" />
-      <Cuerpo className="max-w-3xl">
+      <Cuerpo ancho="max-w-3xl">
         {activos.length ? lista(activos) : <p className="text-lg">Cargá al menos un servicio para que te puedan sacar turno.</p>}
         <Boton v={activos.length ? "gris" : "lleno"} className="mt-4 w-full" onClick={() => abrir({ tipo: "servicio" })}><Plus className="size-6" aria-hidden="true" /> Agregar un servicio</Boton>
         {quitados.length > 0 && <><h2 className="mb-1 mt-10 text-suave">No se ven en tu página</h2>{lista(quitados)}</>}

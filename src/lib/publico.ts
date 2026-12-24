@@ -81,12 +81,13 @@ export async function cargarPagina(slug: string): Promise<DatosPagina | { mudado
   };
 }
 
-export type Config = { precio: number | null; whatsapp: string | null; instagram: string | null };
+/** `cobra`: hay una cuenta de Mercado Pago conectada y los peluqueros ya se pueden suscribir. */
+export type Config = { precio: number | null; whatsapp: string | null; instagram: string | null; cobra: boolean };
 /** El precio y el contacto de Zenka, que se cargan desde la administración. Sin cargar, no se inventa nada. */
 export async function cargarConfig(): Promise<Config> {
   const filas = await pedir<{ key: string; value: string | number }[]>("app_config?select=key,value").catch(() => []);
   const de = (k: string) => String(filas.find((f) => f.key === k)?.value ?? "").trim() || null;
-  return { precio: Number(de("precio_mensual")) || null, whatsapp: de("contacto_whatsapp"), instagram: de("contacto_instagram")?.replace(/^@/, "") ?? null };
+  return { precio: Number(de("precio_mensual")) || null, whatsapp: de("contacto_whatsapp"), instagram: de("contacto_instagram")?.replace(/^@/, "") ?? null, cobra: de("mercado_pago") === "si" };
 }
 
 /** Quien tiene la página más vieja: en la dirección original de la app, el inicio lleva directo a la suya. */

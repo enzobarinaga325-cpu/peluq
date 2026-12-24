@@ -4,7 +4,7 @@ const ROBOTS = /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slac
 const seguro = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 async function datosDe(slug, env, origen) {
-  if (slug === "peluqueros" || slug === "registro") return { titulo: "Zenka: turnos para peluquerías y barberías", texto: "Tus clientes eligen día y hora desde el celular. 30 días gratis.", foto: `${origen}/compartir.jpg` };
+  if (slug === "peluqueros" || slug === "registro") return { titulo: "Zenka: turnos para peluquerías y barberías", texto: "Tus clientes eligen día y hora desde el celular. Un mes gratis.", foto: `${origen}/compartir.jpg` };
   if (!/^[a-z0-9-]{3,40}$/.test(slug) || !env.VITE_SUPABASE_URL) return null;
   const r = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/employees?slug=eq.${slug}&active=is.true&select=name,logo_url,background_url&limit=1`, { headers: { apikey: env.VITE_SUPABASE_PUBLISHABLE_KEY }, signal: AbortSignal.timeout(2500) });
   const [b] = r.ok ? await r.json() : [];

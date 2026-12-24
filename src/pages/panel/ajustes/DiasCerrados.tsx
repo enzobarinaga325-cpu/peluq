@@ -49,7 +49,7 @@ export function DiasCerrados() {
   return (
     <>
       <Encabezado titulo="Días cerrados" volver="/panel/ajustes" />
-      <Cuerpo className="max-w-2xl">
+      <Cuerpo ancho="max-w-2xl">
         <SugerirCierre dias={siempre} />
         <Boton v={siempre.length ? "gris" : "lleno"} className="w-full" onClick={() => abrir({ tipo: "cerrar", fecha: hoy, varios: true })}><CalendarX2 className="size-5.5" aria-hidden="true" /> Cerrar días o vacaciones</Boton>
         {grupos.length > 0 ? (

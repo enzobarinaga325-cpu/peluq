@@ -5,7 +5,8 @@ import { Avatar, Boton, cx, estiloBoton } from "@/components/ui";
 import { Nombre } from "@/components/Nombre";
 import { avisar } from "@/components/Avisos";
 import { cuantos, plata } from "@/lib/formato";
-import { DIAS, SEMANA, diasEntre, hora, mayuscula, nombreDia } from "@/lib/tiempo";
+import { comoEsta, estadoDe } from "@/lib/plan";
+import { DIAS, SEMANA, hora, mayuscula, nombreDia } from "@/lib/tiempo";
 import { useTitulo } from "@/lib/useTitulo";
 import type { Base } from "@/lib/datos";
 import { Cuerpo, Encabezado } from "./Encabezado";
@@ -57,17 +58,17 @@ export function resumenHorarios(horarios: Base["horarios"]): string {
 
 function Indice() {
   useTitulo("Ajustes");
-  const { base: { barbero, servicios, horarios, excepciones, plan }, hoy } = usePanel();
+  const { base: { barbero, servicios, horarios, excepciones, plan, cobros }, hoy } = usePanel();
   const activos = servicios.filter((s) => s.active);
   const cerrado = excepciones.find((e) => e.is_closed && e.date >= hoy);
-  const quedan = plan?.status === "trial" && plan.trial_ends_at ? diasEntre(hoy, plan.trial_ends_at.slice(0, 10)) : null;
+  const pago = plan && estadoDe(plan, cobros, hoy);
   const fila = (a: string, Icono: LucideIcon, titulo: string, detalle: ReactNode) => (
     <li><Link to={`/panel/ajustes/${a}`} className="group flex min-h-20 items-center gap-4.5 py-3"><Icono className="size-6.5 shrink-0" aria-hidden="true" /><span className="min-w-0 flex-1 leading-snug"><span className="block text-[19px] font-bold">{titulo}</span><span className="block text-[15px] text-suave">{detalle}</span></span><ChevronRight className="size-5.5 shrink-0 text-suave group-hover:text-tinta" aria-hidden="true" /></Link></li>
   );
   return (
     <>
       <Encabezado titulo="Ajustes" />
-      <Cuerpo className="max-w-3xl">
+      <Cuerpo ancho="max-w-3xl">
         <section aria-label="Tu página" className="rounded-[18px] bg-panel p-5">
           <div className="flex items-center gap-4"><Avatar nombre={barbero.name} url={barbero.logo_url} className="size-17" /><span className="min-w-0 flex-1"><Nombre como="p" texto={barbero.name} tope={34} alto={64} lugar={210} /><span className="mt-1.5 block text-[15px] text-suave [overflow-wrap:anywhere]">{enlaceCorto(barbero.slug)}</span></span></div>
           <div className="mt-5 grid grid-cols-2 gap-2 max-[350px]:grid-cols-1">
@@ -81,7 +82,7 @@ function Indice() {
           {fila("horarios", Clock, "Horarios", resumenHorarios(horarios))}
           {fila("cerrados", CalendarX2, "Días cerrados y vacaciones", cerrado ? `Próximo: ${nombreDia(cerrado.date, hoy)}` : "Ninguno por ahora")}
           {fila("cartel", QrCode, "Cartel con tu QR", "Para el espejo o la puerta")}
-          {fila("cuenta", UserRound, "Mi cuenta", quedan === null ? "Contraseña y salir" : quedan > 0 ? `${quedan === 1 ? "Te queda 1 día" : `Te quedan ${quedan} días`} de prueba` : "Se terminó la prueba")}
+          {fila("cuenta", UserRound, "Mi cuenta", !pago || pago.como === "gratis" ? "Contraseña y salir" : comoEsta(pago))}
         </ul>
       </Cuerpo>
     </>

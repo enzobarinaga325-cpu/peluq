@@ -8,6 +8,9 @@ Hay una peluquería usándola todos los días. Leé también el README.
 - **Todo lo que guarda un turno se puede repetir sin duplicarlo.** El número del turno se crea en el teléfono (`src/lib/id.ts`), porque la respuesta se puede perder con mala señal.
 - **Cada peluquero, solo lo suyo.** Un panel y una página por peluquero. Nunca un panel con varios juntos ni una agenda mezclada. En `/gestion` se ven los planes, no los turnos.
 - **La base real es de un negocio que está trabajando.** No hagas pruebas ahí. Los cambios de base, las funciones y publicar van solo con el visto bueno del dueño del proyecto, y con la peluquería cerrada.
+- **La primera peluquería no paga nunca.** Tampoco las que tengan `free_forever`. La base no deja armarles un cobro, y no se les muestra nada de pagar.
+- **Ante la duda, no se pausa a nadie.** Si Mercado Pago no contesta, o la cuenta que cobra tiene un problema, nadie pierde su página por eso.
+- **La clave de Mercado Pago** la pega quien administra en `/gestion` y queda en `app_secrets`, que nadie puede leer desde internet. No va en el código, en un mensaje ni en un registro. Este repositorio es público.
 - Los datos de los clientes son privados: ni nombres ni teléfonos en ejemplos, capturas o mensajes de commit.
 
 ## Cómo tiene que verse

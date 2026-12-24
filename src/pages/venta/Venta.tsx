@@ -46,7 +46,7 @@ export function Venta() {
           <h1 className="titulo text-[min(5.3rem,21.2vw)] leading-[0.86] lg:text-[min(9.6rem,10.8vw,14.4svh)]">Vos cortá. <br />Los turnos <br />se anotan <br />solos.</h1>
           <p className={cx(BAJADA, "mt-5 lg:mt-7 lg:max-w-lg")}>Tus clientes eligen día y hora desde el celular, sin escribirte.</p>
           {alta("Crear mi página gratis", "mt-6 w-full sm:w-auto sm:px-9 lg:mt-8")}
-          <p className="mt-3.5 text-suave max-sm:text-center">30 días de prueba. No pide tarjeta.</p>
+          <p className="mt-3.5 text-suave max-sm:text-center">Un mes gratis. No pide tarjeta.</p>
         </section>
       </div>
       <main>
@@ -55,7 +55,7 @@ export function Venta() {
         <Dia />
         <Aparte />
         <Precio config={config}>{alta("Crear mi página", "mt-8 w-full sm:w-auto sm:px-12")}</Precio>
-        <Preguntas />
+        <Preguntas config={config} />
       </main>
       <Final config={config} />
     </div>
@@ -153,8 +153,9 @@ function Precio({ config, children }: { config: Config | null; children: ReactNo
     <section className="blanca mt-28 lg:mt-44">
       <div className="franjas h-3 lg:h-4" aria-hidden="true" />
       <div className={cx(SECCION, "py-14 lg:py-24")}>
-        <h2 className="titulo text-[min(8rem,31.4vw)] leading-[0.88] lg:text-[min(12.2rem,15vw)]">30 días <br className="lg:hidden" />gratis</h2>
+        <h2 className="titulo text-[min(8rem,31.4vw)] leading-[0.88] lg:text-[min(12.2rem,15vw)]">Un mes <br className="lg:hidden" />gratis</h2>
         <p className="mt-6 max-w-xl text-lg lg:mt-8 lg:text-[1.35rem]">{config?.precio ? `Después son ${plata(config.precio)} por mes, con todo incluido.` : "Probala con tus clientes de verdad."} Si no te sirve, no pagás nada.</p>
+        {config?.precio && config.cobra && <p className="mt-3 max-w-xl text-suave">Se paga con Mercado Pago y lo cancelás cuando quieras.</p>}
         {children}
       </div>
     </section>
@@ -169,12 +170,13 @@ const PREGUNTAS: [string, string][] = [
   ["¿Anda en mi celular?", "Sí, en iPhone, en Android y en la computadora. La podés dejar en la pantalla de inicio, como una app."],
   ["¿Y si dejo de usarla?", "Tus turnos y tus clientes quedan guardados. Antes de irte te los podés bajar en una planilla."],
 ];
-function Preguntas() {
+function Preguntas({ config }: { config: Config | null }) {
+  const lista: typeof PREGUNTAS = config?.precio && config.cobra ? [...PREGUNTAS.slice(0, -1), ["¿Cómo se paga?", `El primer mes no pagás nada y no te pedimos tarjeta. Si te sirve, te suscribís desde tu panel con Mercado Pago: son ${plata(config.precio)} por mes, se cobran solos y lo cancelás ahí mismo cuando quieras.`], ...PREGUNTAS.slice(-1)] : PREGUNTAS;
   return (
     <section className={cx(SECCION, "pt-24 lg:grid lg:grid-cols-[1fr_1.35fr] lg:gap-16 lg:pt-36")}>
       <h2 className={H2}>Antes de arrancar</h2>
       <div className="lista mt-5 lg:mt-0">
-        {PREGUNTAS.map(([p, r]) => (
+        {lista.map(([p, r]) => (
           <details key={p} className="group">
             <summary className="flex min-h-18 list-none items-center gap-4 py-4 text-[19px] [&::-webkit-details-marker]:hidden"><span className="flex-1 font-bold leading-snug">{p}</span><ChevronDown className="size-6 shrink-0 text-suave transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
             <p className="pb-6 pr-10 text-lg text-suave">{r}</p>

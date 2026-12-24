@@ -21,4 +21,7 @@ export function Encabezado({ titulo, detalle, volver, children }: { titulo: stri
   );
 }
 
-export const Cuerpo = ({ children, className }: { children: ReactNode; className?: string }) => <main className={cx(MARGEN, "pt-6 lg:pt-8", className)}>{children}</main>;
+/** Lo que va debajo del título. Con `ancho` es más angosto, pero arranca igual donde arranca el título. */
+export const Cuerpo = ({ children, className, ancho }: { children: ReactNode; className?: string; ancho?: "max-w-2xl" | "max-w-3xl" }) => (
+  <main className={cx(MARGEN, "pt-6 lg:pt-8", !ancho && className)}>{ancho ? <div className={cx(ancho, className)}>{children}</div> : children}</main>
+);

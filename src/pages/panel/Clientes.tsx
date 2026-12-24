@@ -33,7 +33,7 @@ export function Clientes() {
   return (
     <>
       <Encabezado titulo="Clientes" detalle={cuantos(clientes.length, "persona", "personas")} />
-      <Cuerpo className="max-w-3xl">
+      <Cuerpo ancho="max-w-3xl">
         <label className="flex min-h-15 items-center gap-3 rounded-campo bg-panel px-4 outline-2 -outline-offset-2 outline-transparent focus-within:outline-tinta"><Search className="size-6 shrink-0 text-suave" aria-hidden="true" /><span className="sr-only">Buscar un cliente</span><input type="search" value={texto} onChange={(e) => { setTexto(e.target.value); setCuantosVer(TANDA); }} placeholder="Buscar por nombre o celular" className="min-w-0 flex-1 bg-transparent font-semibold outline-none placeholder:font-medium placeholder:text-suave" /></label>
         <div className="-mx-6 my-3 flex gap-2 overflow-x-auto px-6 [scrollbar-width:none] max-[350px]:-mx-4 max-[350px]:px-4 lg:mx-0 lg:px-0">{pestaña("todos", "Todos")}{pestaña("fijos", `Fijos ${base.fijos.length || ""}`)}{pestaña("perdidos", `Hace mucho que no vienen ${perdidos.length || ""}`)}</div>
 

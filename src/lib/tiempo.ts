@@ -38,6 +38,8 @@ export const hora = (h: string | number) => { const m = typeof h === "number" ? 
 
 /** "sábado 26 de diciembre" */
 export const fechaLarga = (f: string) => `${DIAS[diaSemana(f)]} ${numeroDia(f)} de ${MESES[mesDe(f)]}`;
+/** "26 de diciembre" */
+export const fechaCorta = (f: string) => `${numeroDia(f)} de ${MESES[mesDe(f)]}`;
 /** "hoy", "mañana" o "sábado 26" (con el mes cuando no es el actual). */
 export function nombreDia(f: string, hoy: string): string {
   const n = diasEntre(hoy, f);

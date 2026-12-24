@@ -1,7 +1,8 @@
 import { QueryClient, useQuery } from "@tanstack/react-query";
 import { supabase } from "./supabase";
+import { cargarConfig, type Config } from "./publico";
 import { ahora, sumarDias } from "./tiempo";
-import type { Appointment, Barbero, Plan, RecurringAppointment, Schedule, ScheduleException, Service } from "./types";
+import type { Appointment, Barbero, Cobro, Plan, RecurringAppointment, Schedule, ScheduleException, Service } from "./types";
 
 export const consultas = new QueryClient({
   defaultOptions: { queries: { staleTime: 15_000, retry: 1, networkMode: "always", refetchOnWindowFocus: true }, mutations: { networkMode: "always" } },
@@ -42,20 +43,24 @@ export const usePerfil = (uid: string | null) => useQuery({
   queryFn: () => dato<Perfil | null>(supabase.from("staff_profiles").select("role, employee_id").eq("user_id", uid!).maybeSingle()),
 });
 
-export type Base = { barbero: Barbero; servicios: Service[]; horarios: Schedule[]; excepciones: ScheduleException[]; fijos: RecurringAppointment[]; plan: Plan | null };
+export type Base = { barbero: Barbero; servicios: Service[]; horarios: Schedule[]; excepciones: ScheduleException[]; fijos: RecurringAppointment[]; plan: Plan | null; cobros: Cobro[]; config: Config };
+/** Lo del pago nunca frena la agenda: si no llega, o tarda, se abre igual. */
+const sinFrenar = <T,>(pedido: Promise<T>, siNo: T) => Promise.race([pedido.catch(() => siNo), new Promise<T>((ok) => setTimeout(() => ok(siNo), 4000))]);
 /** Todo lo de un peluquero menos los turnos. Se pide siempre por su id: nunca se mezcla con otro. */
 export const useBase = (id: string | null) => useQuery({
   queryKey: ["base", id], enabled: id !== null, staleTime: 60_000,
   queryFn: async (): Promise<Base | null> => {
-    const [barbero, servicios, horarios, excepciones, fijos, plan] = await Promise.all([
+    const [barbero, servicios, horarios, excepciones, fijos, plan, cobros, config] = await Promise.all([
       dato<Barbero | null>(supabase.from("employees").select("*").eq("id", id!).maybeSingle()),
       dato<Service[]>(supabase.from("services").select("*").eq("employee_id", id!).order("created_at")),
       dato<Schedule[]>(supabase.from("schedules").select("*").eq("employee_id", id!).order("start_time")),
       dato<ScheduleException[]>(supabase.from("schedule_exceptions").select("*").eq("employee_id", id!).gte("date", sumarDias(ahora().hoy, -60)).order("date")),
       dato<RecurringAppointment[]>(supabase.from("recurring_appointments").select("*").eq("employee_id", id!).eq("active", true).order("start_time")),
       dato<Plan | null>(supabase.from("plans").select("*").eq("employee_id", id!).maybeSingle()).catch((e) => { if (falta(e)) return null; throw e; }),
+      sinFrenar(dato<Cobro[]>(supabase.from("subscriptions").select("id, employee_id, status, amount, card_link, next_charge, last_charge, failing, created_at").eq("employee_id", id!).order("created_at", { ascending: false })), []),
+      sinFrenar(cargarConfig(), { precio: null, whatsapp: null, instagram: null, cobra: false }),
     ]);
-    return barbero && { barbero, servicios: servicios.map((s) => ({ ...s, price: Number(s.price) })), horarios, excepciones, fijos, plan };
+    return barbero && { barbero, servicios: servicios.map((s) => ({ ...s, price: Number(s.price) })), horarios, excepciones, fijos, plan, cobros, config };
   },
 });
 

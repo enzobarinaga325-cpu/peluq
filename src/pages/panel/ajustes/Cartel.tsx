@@ -27,7 +27,7 @@ export function Cartel() {
   return (
     <>
       <Encabezado titulo="Cartel con tu QR" volver="/panel/ajustes" />
-      <Cuerpo className="max-w-3xl">
+      <Cuerpo ancho="max-w-3xl">
         {!cartel ? <Cargando texto="Armando el cartel" /> : (
           <div className="grid gap-7 sm:grid-cols-2 sm:gap-10">
             <img src={cartel.url} alt={`Cartel de ${barbero.name} con el código para sacar turno`} width={1240} height={1754} className="imprimible mx-auto w-full max-w-76 rounded-canto outline outline-linea sm:max-w-none" />

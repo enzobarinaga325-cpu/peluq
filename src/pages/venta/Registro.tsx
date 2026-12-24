@@ -8,13 +8,14 @@ import { Poste } from "@/components/Poste";
 import { mandarLink } from "@/lib/compartir";
 import { cuentas } from "@/lib/cuentas";
 import { NoSePudo, dato, mensajeDe } from "@/lib/datos";
-import { enlaceDe, minutos } from "@/lib/formato";
+import { enlaceDe, minutos, plata } from "@/lib/formato";
 import { guardarBarbero } from "@/lib/fotos";
+import { cargarConfig, type Config } from "@/lib/publico";
 import { recordar } from "@/lib/recuerdo";
 import { useSesion } from "@/lib/sesion";
 import { supabase } from "@/lib/supabase";
 import { celular } from "@/lib/telefono";
-import { DIAS, SEMANA, mayuscula } from "@/lib/tiempo";
+import { DIAS, SEMANA, ahora, fechaLarga, mayuscula, sumarDias } from "@/lib/tiempo";
 import { FRANJA_DE_SIEMPRE, useFranja } from "@/lib/franja";
 import { useTitulo } from "@/lib/useTitulo";
 import { MARCA } from "@/lib/marca";
@@ -40,6 +41,8 @@ export function Registro() {
   const [d, setD] = useState<Datos>({ ...VACIO, ...guardado, ...(viene?.nombre ? { nombre: viene.nombre } : {}) });
   const [paso, setPaso] = useState(0), [clave, setClave] = useState(""), [ver, setVer] = useState(false), [web, setWeb] = useState("");
   const [errores, setErrores] = useState<Errores>({}), [ocupado, setOcupado] = useState(false), [listo, setListo] = useState<string | null>(null);
+  const [config, setConfig] = useState<Config | null>(null);
+  useEffect(() => { cargarConfig().then(setConfig); }, []);
   const titulo = useRef<HTMLHeadingElement>(null), forma = useRef<HTMLFormElement>(null);
   useEffect(() => { try { sessionStorage.setItem(BORRADOR, JSON.stringify({ ...d, color })); } catch { /* nada */ } }, [d, color]);
   const poner = <K extends keyof Datos>(k: K, v: Datos[K]) => { setD((x) => ({ ...x, [k]: v })); setErrores({}); };
@@ -141,7 +144,7 @@ export function Registro() {
             {paso > 0 && <Boton v="gris" className="px-5" aria-label="Volver al paso anterior" disabled={ocupado} onClick={() => ir(paso - 1)}><ChevronLeft className="size-6" aria-hidden="true" /></Boton>}
             <Boton type="submit" className="flex-1" ocupado={ocupado}>{paso < 2 ? "Seguir" : ocupado ? "Creando tu página" : "Crear mi página"}</Boton>
           </div>
-          {paso === 2 && <p className="pt-1.5 text-suave">30 días gratis, sin tarjeta. No se cobra nada solo.</p>}
+          {paso === 2 && <p className="pt-1.5 text-suave">Un mes gratis, sin tarjeta. {config?.precio ? `Después son ${plata(config.precio)} por mes, solo si querés seguir.` : "No se cobra nada solo."}</p>}
         </form>
       </main>
     </div>
@@ -167,7 +170,7 @@ function Hecho({ slug, nombre }: { slug: string; nombre: string }) {
           <a href={`/${slug}`} target="_blank" rel="noreferrer" className={cx(estiloBoton("gris"), "w-full")}><ExternalLink className="size-5.5" aria-hidden="true" /> Verla como un cliente</a>
           <Link to="/panel" className={cx(estiloBoton("gris"), "w-full")}>Entrar a mi panel</Link>
         </div>
-        <p className="mt-6 text-suave">En Ajustes podés poner tu foto, tu logo y bajarte el cartel para el espejo.</p>
+        <p className="mt-6 text-suave">En Ajustes podés poner tu foto, tu logo y bajarte el cartel para el espejo. Tenés todo gratis hasta el {fechaLarga(sumarDias(ahora().hoy, 30))}.</p>
       </main>
     </>
   );

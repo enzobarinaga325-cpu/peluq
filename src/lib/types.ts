@@ -81,4 +81,21 @@ export type Plan = {
   status: "trial" | "active" | "suspended";
   trial_ends_at: string | null;
   created_at: string;
+  // Estos llegan con supabase_suscripcion.sql.
+  free_forever?: boolean;
+  paid_until?: string | null;
+  pause_reason?: "unpaid" | "manual" | null;
+};
+
+/** Un link de pago de Mercado Pago y cómo va. Lo escribe solo el servidor. En la base la tabla es `subscriptions`. */
+export type Cobro = {
+  id: string;
+  employee_id: string;
+  status: "link" | "authorized" | "paused" | "cancelled" | "old";
+  amount: number;
+  card_link: string | null;
+  next_charge: string | null;
+  last_charge: string | null;
+  failing: boolean;
+  created_at: string;
 };

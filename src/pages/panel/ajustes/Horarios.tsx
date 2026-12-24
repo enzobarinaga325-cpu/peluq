@@ -53,7 +53,7 @@ export function Horarios() {
   return (
     <>
       <Encabezado titulo="Horarios" volver="/panel/ajustes" />
-      <Cuerpo className="max-w-2xl">
+      <Cuerpo ancho="max-w-2xl">
         {afuera.length > 0 && (
           <section role="status" className="mb-6 rounded-[18px] bg-panel p-5">
             <p className="font-semibold text-ojo">{afuera.length === 1 ? "Quedó 1 turno" : `Quedaron ${afuera.length} turnos`} fuera del horario nuevo. {afuera.length === 1 ? "Sigue anotado" : "Siguen anotados"}: decidí vos si {afuera.length === 1 ? "lo" : "los"} movés.</p>

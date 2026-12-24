@@ -5,9 +5,10 @@ import { Calendar, ChartNoAxesColumn, ExternalLink, Plus, SlidersHorizontal, Use
 import { Avatar, Boton, Cargando, Falla, cx, estiloBoton } from "@/components/ui";
 import { Avisos } from "@/components/Avisos";
 import { anotarFijos } from "@/lib/fijos";
-import { consultas, refrescarTurnos, useBase, usePerfil } from "@/lib/datos";
+import { consultas, refrescarTurnos, useBase, usePerfil, type Base } from "@/lib/datos";
+import { comoEsta, estadoDe } from "@/lib/plan";
 import { reconectar, salir, useSesion } from "@/lib/sesion";
-import { ahora, fechaValida } from "@/lib/tiempo";
+import { ahora, fechaCorta, fechaValida } from "@/lib/tiempo";
 import { useFranja } from "@/lib/franja";
 import { useTitulo } from "@/lib/useTitulo";
 import { dejarDeMirar, mirando } from "@/lib/soporte";
@@ -64,6 +65,18 @@ function useReloj() {
 
 const SOLAPAS: [string, string, LucideIcon][] = [["/panel", "Agenda", Calendar], ["/panel/clientes", "Clientes", Users], ["/panel/numeros", "Números", ChartNoAxesColumn], ["/panel/ajustes", "Ajustes", SlidersHorizontal]];
 
+const CUENTA = "/panel/ajustes/cuenta";
+/** Una tira arriba de todo cuando hay algo para resolver con el pago. En su cuenta no va, porque ahí ya está dicho. */
+function AvisoDelPago({ base: { plan, cobros, config }, hoy }: { base: Base; hoy: string }) {
+  if (!plan) return null;
+  const e = estadoDe(plan, cobros, hoy);
+  const [color, texto, boton] = e.como === "pausa" ? ["bg-mal text-fondo", "Tu página está en pausa y los clientes no pueden sacar turno.", "Ver cómo activarla"]
+    : !config.cobra ? [] : e.como === "falla" ? ["bg-ojo text-fondo", "No se pudo cobrar tu mes.", "Ver qué hacer"]
+    : e.como === "vencido" ? ["bg-ojo text-fondo", `${comoEsta(e)}. Tu página sigue abierta hasta el ${fechaCorta(e.tope!)}.`, "Suscribirme"]
+    : (e.como === "prueba" || e.como === "pago") && e.quedan <= 5 ? ["bg-panel", `${comoEsta(e)}.`, "Suscribirme"] : [];
+  return texto ? <Link to={CUENTA} className={cx("block px-6 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] font-semibold max-[350px]:px-4 lg:px-10", color)}>{texto} <span className="underline underline-offset-4">{boton}</span></Link> : null;
+}
+
 function Casa({ id, soporte }: { id: string; soporte: boolean }) {
   const consulta = useBase(id);
   const base = consulta.data;
@@ -89,7 +102,7 @@ function Casa({ id, soporte }: { id: string; soporte: boolean }) {
   if (base === null) return <Falla titulo="Esta página ya no existe"><Boton onClick={() => { if (!soporte) return salir(); dejarDeMirar(); nav("/gestion"); }}>{soporte ? "Volver" : "Salir"}</Boton></Falla>;
   if (!base || !valor) return <Cargando texto="Abriendo tu panel" />;
 
-  const { barbero, plan } = base;
+  const { barbero } = base;
   // El "+" anota en el día que se está mirando.
   const mirado = pathname === "/panel" ? fechaValida(new URLSearchParams(search).get("dia")) : null;
   const anotar = () => abrir({ tipo: "anotar", fecha: mirado && mirado > hoy ? mirado : hoy });
@@ -113,7 +126,7 @@ function Casa({ id, soporte }: { id: string; soporte: boolean }) {
         </nav>
         <div className="min-w-0 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-14">
           {soporte && <p className="flex flex-wrap items-center gap-x-4 bg-ojo px-6 py-2.5 text-[15px] font-semibold text-fondo lg:px-10">Estás viendo el panel de {barbero.name}. <Link to="/gestion" onClick={dejarDeMirar} className="underline underline-offset-4">Volver a tu panel</Link></p>}
-          {!soporte && plan?.status === "suspended" && <p className="bg-mal px-6 py-3 font-semibold text-fondo lg:px-10">Tu página está en pausa y los clientes no pueden sacar turno. <Link to="/panel/ajustes/cuenta" className="underline underline-offset-4">Ver cómo activarla</Link></p>}
+          {!soporte && pathname !== CUENTA && <AvisoDelPago base={base} hoy={hoy} />}
           <Routes>
             <Route index element={<Agenda />} />
             <Route path="clientes" element={<Clientes />} />
