@@ -85,8 +85,9 @@ export function MiPlan({ plan }: { plan: Plan }) {
     : como === "pausa" ? "Los clientes no pueden sacar turno. Tu agenda y tus clientes siguen guardados."
     : como === "pago" ? "No tenés una suscripción andando, así que después no se te cobra nada más."
     : como === "vencido" && puede ? `Tu página sigue abierta hasta el ${fechaLarga(e.tope!)}. Para que no se corte, suscribite.`
+    : como === "prueba" && puede ? `Usás todo sin pagar. Suscribirte es opcional: si después querés seguir, son ${precio} por mes.`
     : precio ? `Después son ${precio} por mes, con todo incluido.` : "Tenés todo incluido. Cuando quieras seguir, escribinos.";
-  const letraChica = `${como === "pausa" ? `Son ${precio} por mes y tu página se abre sola en el momento.` : quedan > 0 ? `El ${como === "pago" ? "próximo" : "primer"} cobro es recién el ${fechaLarga(hasta!)}${como === "pago" ? `: ${precio} por mes` : ""}.` : `Son ${precio} por mes.`} Se paga con Mercado Pago y lo cancelás cuando quieras.`;
+  const letraChica = `${como === "pausa" ? `Son ${precio} por mes y tu página se abre sola en el momento.` : como === "prueba" && quedan > 0 ? `Si te suscribís ahora, el primer cobro es recién el ${fechaLarga(hasta!)}.` : quedan > 0 ? `El ${como === "pago" ? "próximo" : "primer"} cobro es recién el ${fechaLarga(hasta!)}${como === "pago" ? `: ${precio} por mes` : ""}.` : `Son ${precio} por mes.`} Se paga con Mercado Pago y lo cancelás cuando quieras.`;
 
   return (
     <section className={cx("overflow-hidden rounded-[18px]", tranquilo ? "bg-panel" : "blanca")}>
@@ -105,7 +106,7 @@ export function MiPlan({ plan }: { plan: Plan }) {
             )}
             {!cobro && como !== "gratis" && (puede ? (
               <>
-                <Boton className="mt-5 w-full sm:max-w-md" ocupado={yendo} onClick={suscribirme}>{yendo ? "Abriendo Mercado Pago" : como === "pausa" ? "Suscribirme y activarla" : "Suscribirme"}</Boton>
+                <Boton v={como === "prueba" ? "gris" : "lleno"} className="mt-5 w-full sm:max-w-md" ocupado={yendo} onClick={suscribirme}>{yendo ? "Abriendo Mercado Pago" : como === "pausa" ? "Suscribirme y activarla" : "Suscribirme"}</Boton>
                 {error ? <div className="mt-3"><MensajeError>{error}</MensajeError></div> : <p className="mt-3 text-[15px] leading-snug text-suave sm:max-w-md">{letraChica}</p>}
               </>
             ) : config.whatsapp && <a href={enlaceWhatsapp(config.whatsapp, `Hola, quiero ${como === "pausa" ? "activar" : "seguir con"} ${MARCA} en ${barbero.name}.`)} target="_blank" rel="noreferrer" className={cx(estiloBoton(), "mt-5 w-full sm:max-w-md")}><MessageCircle className="size-5.5" aria-hidden="true" /> {como === "pausa" ? "Activarla" : "Quiero seguir"}</a>)}
