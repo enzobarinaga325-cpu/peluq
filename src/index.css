@@ -8,9 +8,9 @@
 @font-face { font-family: "Zenka"; src: url("./letra/zenka.woff2") format("woff2"); font-weight: 500 900; font-stretch: 75% 100%; font-display: block; }
 /* Los títulos de los otros diseños (lib/diseno.ts). Cada una se baja solo si la página la usa. */
 @font-face { font-family: "Zenka Ancha"; src: url("./letra/zenka-ancha.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
-@font-face { font-family: "Zenka Clara"; src: url("./letra/zenka-clara.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
+@font-face { font-family: "Zenka Clasica"; src: url("./letra/zenka-clasica.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
 @font-face { font-family: "Zenka Afiche"; src: url("./letra/zenka-afiche.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
-@font-face { font-family: "Zenka Salon"; src: url("./letra/zenka-salon.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
+@font-face { font-family: "Zenka Revista"; src: url("./letra/zenka-revista.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
 @font-face { font-family: "Zenka Alta"; src: url("./letra/zenka-alta.woff2") format("woff2"); font-display: block; } /* solo para dibujar el cartel */
 
 :root {
@@ -124,42 +124,48 @@
  * Acá van los colores, las formas y la letra; cómo se acomoda la foto y el nombre está en pages/publico/Cabecera.tsx.
  * Van fuera de las capas para ganarle a las clases sueltas.
  */
-[data-diseno] { --boton: var(--tinta); --en-boton: var(--fondo); --elegido: var(--boton); --en-elegido: var(--en-boton); }
+[data-diseno] { --elegido: var(--boton); --en-elegido: var(--en-boton); --canto: 0px; --esquina: 0px; }
 [data-diseno] :is(.franjas, .solo-negro) { display: none; }
 [data-diseno] .barra { border-bottom: 1px solid var(--linea); }
+[data-diseno] .titulo:not(.marca) { font-weight: 400; font-stretch: 100%; }
 [data-diseno] .numero { font-weight: 700; font-stretch: 100%; letter-spacing: -0.02em; font-size: 1.32rem; }
-
-[data-diseno="neon"] { --fondo: #0a090a; --panel: #181517; --realce: #262124; --campo: #181517; --linea: #322b2e; --suave: #b3a9ac; --canto: 22px; --esquina: 20px; --talle: 0.72; --tubo: color-mix(in srgb, var(--franja) 22%, #fff); }
-[data-diseno="neon"] .titulo:not(.marca) { font-family: "Zenka Ancha"; font-weight: 400; font-stretch: 100%; text-transform: none; letter-spacing: -0.035em; }
-[data-diseno="neon"] .tubo { border: 2.5px solid var(--tubo); box-shadow: 0 0 8px 1px var(--franja), 0 0 30px 4px color-mix(in srgb, var(--franja) 60%, transparent), 0 0 90px 10px color-mix(in srgb, var(--franja) 34%, transparent), inset 0 0 12px var(--franja); }
-[data-diseno="neon"] :is(.elegida, .blanca) { --suave: #ddd3d5; background: color-mix(in srgb, var(--franja) 15%, #0a090a); color: #fff; outline: 2.5px solid var(--tubo); outline-offset: -2.5px; box-shadow: 0 0 8px var(--franja), 0 0 28px color-mix(in srgb, var(--franja) 60%, transparent), inset 0 0 18px color-mix(in srgb, var(--franja) 65%, transparent); }
-[data-diseno="neon"] .blanca { --fondo: #0a090a; --tinta: #fff; }
-[data-diseno="neon"] .lleno:not(:disabled) { border-radius: 99px; box-shadow: 0 0 14px color-mix(in srgb, var(--franja) 80%, transparent), 0 0 54px color-mix(in srgb, var(--franja) 48%, transparent); }
-
-[data-diseno="vidrio"] { --fondo: #100e0d; --panel: rgb(255 255 255 / 0.13); --realce: rgb(255 255 255 / 0.2); --campo: rgb(255 255 255 / 0.13); --linea: rgb(255 255 255 / 0.18); --borde: rgb(255 255 255 / 0.55); --suave: rgb(255 255 255 / 0.8); --canto: 24px; --esquina: 20px; --talle: 0.86; }
-[data-diseno="vidrio"] .titulo:not(.marca) { font-weight: 800; font-stretch: 100%; text-transform: none; letter-spacing: -0.035em; }
-[data-diseno="vidrio"] .vidriera::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(160deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.03)), rgb(20 17 16 / 0.62); -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15), inset 0 1.5px 0 rgb(255 255 255 / 0.3), 0 14px 40px rgb(0 0 0 / 0.3); }
-[data-diseno="vidrio"] .zocalo { background: none; }
-[data-diseno="vidrio"] .zocalo .lleno:not(:disabled) { box-shadow: 0 10px 34px rgb(0 0 0 / 0.5); }
-[data-diseno="vidrio"] :is(.hora, .lleno) { border-radius: 99px; }
-
-[data-diseno="claro"] { color-scheme: light; --fondo: #fff; --panel: #f4f3f1; --realce: #e9e7e4; --campo: #f4f3f1; --linea: #e3e0dc; --borde: #85807a; --tinta: #161412; --suave: #66605a; --bien: #11703a; --ojo: #8a5200; --mal: #b8201a; --canto: 20px; --esquina: 16px; }
-[data-diseno="claro"] .titulo:not(.marca) { font-family: "Zenka Clara"; font-weight: 400; font-stretch: 100%; text-transform: none; letter-spacing: -0.03em; }
-
-[data-diseno="afiche"] { --canto: 0px; --esquina: 0px; --talle: 0.94; }
-[data-diseno="afiche"] .titulo:not(.marca) { font-family: "Zenka Afiche"; font-weight: 400; font-stretch: 100%; text-transform: uppercase; letter-spacing: 0; }
-[data-diseno="afiche"] .numero { font-family: "Zenka Afiche"; font-weight: 400; font-size: 1.6rem; letter-spacing: 0.01em; }
-[data-diseno="afiche"] .iniciales { border-radius: 0; }
-
-[data-diseno="salon"] { color-scheme: light; --panel: #fff; --campo: #fff; --bien: #11703a; --ojo: #8a5200; --mal: #b8201a; --canto: 26px; --esquina: 24px; --talle: 0.94; }
-[data-diseno="salon"] .titulo:not(.marca) { font-family: "Zenka Salon"; font-weight: 400; font-stretch: 100%; text-transform: none; letter-spacing: -0.015em; }
-[data-diseno="salon"] .numero { font-weight: 600; font-size: 1.22rem; }
-[data-diseno="salon"] :is(.hora, .lleno) { border-radius: 99px; }
-
 /* La tarjeta de lo elegido va del color de los botones. */
-[data-diseno]:not([data-diseno="neon"]) .blanca { --fondo: var(--elegido); --tinta: var(--en-elegido); --suave: var(--en-elegido); --borde: var(--en-elegido); background: var(--elegido); color: var(--en-elegido); }
-[data-diseno]:not([data-diseno="neon"]) .iniciales { background: var(--boton); }
-[data-diseno]:not([data-diseno="neon"]) .iniciales > span { color: var(--en-boton); }
+[data-diseno] .blanca { --fondo: var(--elegido); --tinta: var(--en-elegido); --suave: var(--en-elegido); --borde: var(--en-elegido); background: var(--elegido); color: var(--en-elegido); border-radius: var(--canto); }
+[data-diseno] .iniciales { background: var(--boton); }
+[data-diseno] .iniciales > span { color: var(--en-boton); }
+/* Revista y Sastre van con líneas finas, como una lista de precios, y no con cajas. */
+[data-diseno]:is([data-diseno="revista"], [data-diseno="sastre"]) {
+  & .casilla { border-top: 1px solid var(--borde); margin-top: 0; }
+  & .casilla:last-child { border-bottom: 1px solid var(--borde); }
+  & .casilla:not(.blanca) { background: none; }
+  & .casilla.sola { padding-inline: 0; }
+  & .horas { gap: 0; }
+  & .horas > .col-span-full { padding-bottom: 0.5rem; }
+  & .hora { margin: 0 -1px -1px 0; border: 1px solid var(--borde); }
+  & .hora:not(.elegida, :hover) { background: none; }
+  & .caja { background: none; outline: 0; box-shadow: inset 0 -1px var(--borde); }
+  & .caja:focus-within { box-shadow: inset 0 -3px var(--tinta); }
+  & .caja:has([aria-invalid="true"]) { box-shadow: inset 0 -3px var(--mal); }
+  & .caja :is(label, input) { padding-inline: 0; }
+}
+
+[data-diseno="revista"] { color-scheme: light; --fondo: #fff; --panel: #f3f2f0; --realce: #ecebe8; --campo: #fff; --linea: #d6d3ce; --borde: #161412; --tinta: #161412; --suave: #5f5a54; --bien: #11703a; --ojo: #8a5200; --mal: #b8201a; --talle: 0.98; }
+[data-diseno="revista"] .titulo:not(.marca) { font-family: "Zenka Revista"; text-transform: none; letter-spacing: -0.02em; }
+
+[data-diseno="clasico"] { color-scheme: light; --fondo: #f7f6f3; --panel: #fff; --realce: #e9e7e2; --campo: #fff; --linea: #d8d4cc; --borde: #7d766c; --tinta: #161412; --suave: #5f5a54; --bien: #11703a; --ojo: #8a5200; --mal: #b8201a; --talle: 0.72; --canto: 4px; --esquina: 4px; }
+[data-diseno="clasico"] .titulo:not(.marca) { font-family: "Zenka Clasica"; text-transform: none; letter-spacing: 0; }
+[data-diseno="clasico"] .letrero .titulo { text-transform: uppercase; }
+[data-diseno="clasico"] :is(.casilla, .hora, .caja):not(.blanca, .elegida) { box-shadow: inset 0 0 0 1px var(--linea); }
+
+[data-diseno="estudio"] { color-scheme: light; --fondo: #dcdcd9; --panel: #f0f0ee; --realce: #c9c9c4; --campo: #f0f0ee; --linea: #b4b4ae; --borde: #6b6b67; --tinta: #111; --suave: #4a4a47; --bien: #0d5c2f; --ojo: #704200; --mal: #a31a14; --talle: 0.84; }
+[data-diseno="estudio"] .titulo:not(.marca) { font-weight: 800; text-transform: none; letter-spacing: -0.035em; }
+
+[data-diseno="afiche"] { --talle: 0.94; }
+[data-diseno="afiche"] .titulo:not(.marca) { font-family: "Zenka Afiche"; text-transform: uppercase; letter-spacing: 0; }
+[data-diseno="afiche"] .numero { font-family: "Zenka Afiche"; font-weight: 400; font-size: 1.6rem; letter-spacing: 0.01em; }
+
+[data-diseno="sastre"] { --fondo: #1c1a18; --panel: #282522; --realce: #322e2a; --campo: #1c1a18; --linea: #3d3833; --borde: #857c72; --tinta: #f4f1ea; --suave: #b5aca0; --talle: 0.62; }
+[data-diseno="sastre"] .titulo:not(.marca) { font-family: "Zenka Ancha"; text-transform: uppercase; letter-spacing: -0.01em; }
 
 /* El cartel se imprime solo, sin el resto de la pantalla. */
 @media print {

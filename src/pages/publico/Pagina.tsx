@@ -73,13 +73,12 @@ function Reserva({ datos, actualizar, muestra }: { datos: DatosPagina; actualiza
   }, []);
 
   if (listo) return <Listo barbero={barbero} turno={listo} />;
-  const { Cabecera, Arriba, hoja } = FORMAS[disenoDe(barbero)], arriba = { barbero, atencion: atencion(datos, reloj) };
+  const { Cabecera, hoja } = FORMAS[disenoDe(barbero)];
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-2">
-      <Cabecera {...arriba} />
+      <Cabecera barbero={barbero} atencion={atencion(datos, reloj)} />
       <div className={cx("relative lg:flex lg:flex-col lg:justify-center", hoja)}>
         <div className="relative mx-auto w-full max-w-[30rem] animate-aparecer px-6 pb-10 [animation-delay:0.1s] max-[350px]:px-4 lg:py-14">
-          {Arriba && <Arriba {...arriba} />}
           <TurnoPropio datos={datos} reloj={reloj} />
           <main>
             {barbero.paused || !servicios.length ? (
@@ -257,7 +256,7 @@ function Formulario({ datos, reloj, actualizar, listo, muestra }: { datos: Datos
             {MOMENTOS.map(([nombreMomento, de, a]) => {
               const grupo = libres.filter((h) => h >= de && h < a);
               return grupo.length > 0 && (
-                <div key={nombreMomento} className="grid grid-cols-3 gap-2">
+                <div key={nombreMomento} className="horas grid grid-cols-3 gap-2">
                   <span className="col-span-full text-suave">{nombreMomento}</span>
                   {grupo.map((h) => (
                     <button key={h} type="button" role="radio" aria-checked={elegida === h} onClick={() => elegirHora(h)}
@@ -325,8 +324,8 @@ function Servicios({ lista, elegido, elegir }: { lista: Service[]; elegido: Serv
       <span className="titulo text-[calc(2rem*var(--talle))] tracking-normal">{plata(s.price)}</span>
     </>
   );
-  const caja = "flex min-h-18 items-center gap-4 rounded-canto px-4.5 py-3.5";
-  if (lista.length === 1) return <div className={cx(caja, "bg-panel")}>{datosDe(lista[0])}</div>;
+  const caja = "casilla flex min-h-18 items-center gap-4 rounded-canto px-4.5 py-3.5";
+  if (lista.length === 1) return <div className={cx(caja, "sola bg-panel")}>{datosDe(lista[0])}</div>;
   return (
     <fieldset className="space-y-2">
       <legend className="mb-2.5 text-suave">¿Qué te hacés?</legend>

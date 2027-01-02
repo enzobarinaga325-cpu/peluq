@@ -4,8 +4,8 @@ import { Avatar, Foto, Portada, cx } from "@/components/ui";
 import { Nombre } from "@/components/Nombre";
 import { Poste } from "@/components/Poste";
 import { Instagram } from "@/components/iconos";
-import { DISENOS, type Diseno } from "@/lib/diseno";
-import { fotoDe } from "@/lib/foto";
+import type { Diseno } from "@/lib/diseno";
+import { PORTADA_DE_SIEMPRE, fotoDe } from "@/lib/foto";
 import type { Barbero } from "@/lib/types";
 
 export const instagramDe = (b: Barbero) => { const u = b.instagram?.replace(/^@/, ""); return u ? { usuario: u, url: `https://instagram.com/${u}` } : null; };
@@ -28,20 +28,19 @@ function Redes({ barbero, como, className }: { barbero: Barbero; como: string; c
   );
 }
 const OSCURO = "bg-[#0a0a0a]/70 text-white hover:bg-[#0a0a0a]";
-const SOBRE_FOTO = "bg-white text-[#161412] shadow-[0_2px_14px_rgb(0_0_0/0.16)] hover:bg-[#eee]";
+const SUELTO = "-mx-1.5 hover:opacity-70 [&>svg]:size-6.5";
 
-/** Su foto, o la del diseño si no puso ninguna o no carga. */
+/** Su foto, o la de siempre si no puso ninguna o no carga. */
 export function Imagen({ diseno, url, filtro, className, posicion }: { diseno: Diseno; url: string | null; filtro?: (luz: number) => string; className?: string; posicion?: string }) {
   const [lista, setLista] = useState(false), [rota, setRota] = useState(false);
-  const propia = url && !rota, usar = propia ? url : DISENOS[diseno].foto;
-  return <Foto key={usar} url={usar} alt="" posicion={posicion ?? (propia ? undefined : "50% 40%")} alCargar={() => setLista(true)} alFallar={() => setRota(true)} filtro={filtro?.(propia ? fotoDe(url)!.luz : 0.85)} className={cx("transition-opacity duration-700", lista ? "opacity-100" : "opacity-0", className)} />;
+  const propia = url && !rota, usar = propia ? url : PORTADA_DE_SIEMPRE; // la de siempre va en blanco y negro
+  return <Foto key={usar} url={usar} alt="" posicion={posicion ?? (propia ? undefined : "50% 40%")} alCargar={() => setLista(true)} alFallar={() => setRota(true)} filtro={propia ? filtro?.(fotoDe(url)!.luz) : (diseno === "afiche" ? enTinta() : enGris(0.85))} className={cx("transition-opacity duration-700", lista ? "opacity-100" : "opacity-0", className)} />;
 }
 /** Cómo se revela la foto en cada diseño. `luz` es cuánto hay que oscurecerla (lib/fotos.ts). */
-export const tonoNeon = (luz: number) => `grayscale(1) contrast(1.2) brightness(${Math.min(1, luz)})`;
-export const tonoVidrio = (luz: number) => `brightness(${Math.min(1, luz * 1.3)})`;
-export const tonoAfiche = () => "grayscale(1) contrast(1.25) brightness(1.35)";
-/** Un punto de color que se ve mientras atiende. */
-const Punto = ({ atencion, className }: { atencion: Atencion; className?: string }) => atencion.abierto ? <span aria-hidden="true" className={cx("mr-2.5 inline-block size-2.5 rounded-full bg-franja align-[0.06em]", className)} /> : null;
+export const enGris = (luz: number) => `grayscale(1) contrast(1.12) brightness(${Math.min(1.08, luz * 1.15)})`;
+/** En colores, pero un poco más calma: las fotos de celular vienen muy subidas. */
+export const enColor = () => "saturate(0.72) contrast(1.06)";
+export const enTinta = () => "grayscale(1) contrast(1.2) brightness(1.05)";
 const Logo = ({ barbero, className }: { barbero: Barbero; className?: string }) => <span className="min-h-14">{barbero.logo_url && <Avatar nombre={barbero.name} url={barbero.logo_url} className={cx("size-14 lg:size-18", className)} />}</span>;
 const FILA = "relative flex items-start justify-between px-5 pt-5 lg:p-9";
 
@@ -64,115 +63,114 @@ function Negro({ barbero, atencion: { texto, abierto } }: Datos) {
   );
 }
 
-/** Neón: la foto en un marco prendido, teñida con su color. */
-function Neon({ barbero, atencion }: Datos) {
+/** Revista: la foto es la tapa y el nombre va arriba de todo, de lado a lado. */
+function Revista({ barbero, atencion }: Datos) {
   return (
-    <header id="portada" className="relative px-6.5 pt-7 max-[350px]:px-4.5 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:p-14">
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[125%] bg-[radial-gradient(75%_52%_at_50%_34%,color-mix(in_srgb,var(--franja)_26%,transparent),transparent)] lg:-inset-x-20" />
-      <div className="tubo relative h-[clamp(230px,43svh,400px)] overflow-hidden rounded-[46px] bg-panel lg:h-auto lg:min-h-0 lg:flex-1">
-        <Imagen diseno="neon" url={barbero.background_url} filtro={tonoNeon} className="absolute inset-0" />
-        <span aria-hidden="true" className="absolute inset-0 bg-franja opacity-60 mix-blend-color" />
-        <span aria-hidden="true" className="absolute inset-0 shadow-[inset_0_0_70px_color-mix(in_srgb,var(--franja)_55%,transparent)]" />
-        {barbero.logo_url && <Avatar nombre={barbero.name} url={barbero.logo_url} className="absolute left-4 top-4 size-14 lg:left-7 lg:top-7 lg:size-18" />}
-        <Redes barbero={barbero} como={OSCURO} className="absolute bottom-4 right-4 lg:bottom-7 lg:right-7" />
+    <header id="portada" className="relative isolate flex h-[clamp(330px,54svh,520px)] flex-col justify-between overflow-hidden bg-[#161412] text-white lg:sticky lg:top-0 lg:h-dvh">
+      <Imagen diseno="revista" url={barbero.background_url} filtro={enColor} className="absolute inset-0 -z-10" />
+      <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgb(12_10_9/0.62),transparent_46%,transparent_62%,rgb(12_10_9/0.72))]" />
+      <div className="px-5 pt-4 max-[350px]:px-4 lg:px-9 lg:pt-8">
+        <Nombre texto={barbero.name} tope={150} alto={150} lugar={350} className="lg:hidden" />
+        <Nombre texto={barbero.name} tope={190} alto={170} lugar={568} className="max-lg:hidden" como="p" />
       </div>
-      <div className="relative pb-6 pt-7 lg:pb-0 lg:pt-10">
-        <Nombre texto={barbero.name} tope={46} alto={96} lugar={335} className="lg:hidden" />
-        <Nombre texto={barbero.name} tope={76} alto={150} lugar={520} className="max-lg:hidden" como="p" />
-        <p className="mt-2.5 text-lg text-suave lg:text-xl"><Punto atencion={atencion} className="bg-(--tubo) shadow-[0_0_10px_2px_var(--franja)]" />{atencion.texto}</p>
+      <div className="flex items-center gap-3.5 px-5 pb-4 max-[350px]:px-4 lg:px-9 lg:pb-8">
+        {barbero.logo_url && <Avatar nombre={barbero.name} url={barbero.logo_url} className="size-12 lg:size-16" />}
+        <p className="flex-1 text-lg font-bold leading-tight lg:text-2xl">{atencion.texto}</p>
+        <Redes barbero={barbero} como={SUELTO} />
       </div>
     </header>
   );
 }
 
-/** Vidrio: la foto queda quieta atrás de toda la página. */
-function Vidrio({ barbero, atencion }: Datos) {
+/** Clásico: un cartel esmaltado, con su filete, el nombre al centro y la foto abajo. */
+function Clasico({ barbero, atencion }: Datos) {
+  return (
+    <header id="portada" className="relative bg-(--tono) p-2.5 text-(--en-tono) lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:p-5">
+      <div className="flex flex-col border-[2.5px] border-current p-1 lg:min-h-0 lg:flex-1 lg:p-1.5">
+        <div className="flex flex-col items-center border border-current lg:min-h-0 lg:flex-1">
+          <div className="letrero w-full px-4 pb-5 pt-6 text-center lg:px-10 lg:pb-9 lg:pt-11">
+            {barbero.logo_url && <Avatar nombre={barbero.name} url={barbero.logo_url} className="mx-auto mb-4 size-16 lg:mb-6 lg:size-22" />}
+            <Nombre texto={barbero.name} tope={74} alto={138} lugar={318} className="lg:hidden" />
+            <Nombre texto={barbero.name} tope={126} alto={240} lugar={500} className="max-lg:hidden" como="p" />
+            <p className="mt-3.5 flex items-center justify-center gap-3 text-[17px] font-bold before:h-0.5 before:w-7 before:bg-current after:h-0.5 after:w-7 after:bg-current lg:mt-6 lg:text-2xl">{atencion.texto}</p>
+          </div>
+          <div className="relative h-[clamp(130px,21svh,210px)] w-full overflow-hidden border-t border-current lg:h-auto lg:min-h-0 lg:flex-1"><Imagen diseno="clasico" url={barbero.background_url} filtro={enGris} className="absolute inset-0" /></div>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/** Estudio: el nombre grande a la izquierda y la foto en blanco y negro, con una franja de su color. */
+function Estudio({ barbero, atencion }: Datos) {
   return (
     <header id="portada" className="relative lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
-      <span aria-hidden="true" className="fixed inset-x-0 top-0 block h-lvh">
-        <Imagen diseno="vidrio" url={barbero.background_url} filtro={tonoVidrio} className="absolute inset-0" />
-        <span className="absolute inset-0 bg-[linear-gradient(rgb(16_14_13/0.42),transparent_20%,transparent_45%,rgb(16_14_13/0.66))]" />
-      </span>
-      <div className={FILA}><Logo barbero={barbero} /><Redes barbero={barbero} como="bg-[#100e0d]/45 text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)] backdrop-blur-md hover:bg-[#100e0d]/70" /></div>
-      <div className="h-[clamp(120px,32svh,290px)] lg:hidden" />
-      <div className="relative mt-auto px-12 pb-14 max-lg:hidden">
-        <Nombre texto={barbero.name} tope={104} lugar={520} como="p" />
-        <p className="mt-4 text-2xl"><Punto atencion={atencion} />{atencion.texto}</p>
+      <div className="px-6 pb-5 pt-5 max-[350px]:px-4 lg:px-10 lg:pb-9 lg:pt-9">
+        <div className="mb-5 flex min-h-12 items-center gap-3 lg:mb-10">
+          {barbero.logo_url && <Avatar nombre={barbero.name} url={barbero.logo_url} className="size-12 lg:size-16" />}
+          <p className="flex-1 text-[17px] font-semibold leading-tight lg:text-xl">{atencion.texto}</p>
+          <Redes barbero={barbero} como={SUELTO} />
+        </div>
+        <Nombre texto={barbero.name} tope={82} alto={140} lugar={342} className="lg:hidden" />
+        <Nombre texto={barbero.name} tope={138} alto={250} lugar={560} className="max-lg:hidden" como="p" />
+      </div>
+      <div className="flex h-[clamp(180px,28svh,280px)] lg:h-auto lg:min-h-0 lg:flex-1">
+        <span aria-hidden="true" className="w-[16%] bg-(--tono)" />
+        <span className="relative flex-1 overflow-hidden"><Imagen diseno="estudio" url={barbero.background_url} filtro={enGris} className="absolute inset-0" /></span>
       </div>
     </header>
   );
 }
 
-/** Claro: la foto en colores, y una hoja blanca que la tapa de a poco. */
-function Claro({ barbero }: Datos) {
-  return (
-    <header id="portada" className="relative h-[clamp(250px,44svh,410px)] lg:sticky lg:top-0 lg:h-dvh lg:p-5">
-      <div className="relative h-full overflow-hidden bg-realce lg:rounded-[34px]">
-        <Imagen diseno="claro" url={barbero.background_url} className="absolute inset-0" />
-        <div className={FILA}><Logo barbero={barbero} className="shadow-[0_2px_14px_rgb(0_0_0/0.16)]" /><Redes barbero={barbero} como={SOBRE_FOTO} /></div>
-      </div>
-    </header>
-  );
-}
-
-/** Afiche: su nombre de lado a lado y la foto impresa sobre su color. */
+/** Afiche: su nombre de lado a lado y la foto impresa en una sola tinta. */
 function Afiche({ barbero, atencion }: Datos) {
   const arriba = barbero.logo_url || barbero.instagram || barbero.address;
-  const foto = (
-    <span aria-hidden="true" className="relative block min-h-0 flex-1 overflow-hidden mix-blend-multiply">
-      <Imagen diseno="afiche" url={barbero.background_url} filtro={tonoAfiche} className="absolute inset-0" />
-    </span>
-  );
   return (
     <header id="portada" className="relative isolate bg-fondo lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
-      {arriba && <div className={cx(FILA, "items-center px-6 pb-3.5 max-[350px]:px-4 lg:px-9 lg:pb-5")}><Logo barbero={barbero} /><Redes barbero={barbero} como="bg-tinta text-fondo" /></div>}
+      {arriba && <div className={cx(FILA, "items-center px-6 pb-3.5 max-[350px]:px-4 lg:px-9 lg:pb-5")}><Logo barbero={barbero} /><Redes barbero={barbero} como={SUELTO} /></div>}
       <div className={cx("px-6 max-[350px]:px-4 lg:px-9", !arriba && "pt-7 lg:pt-12")}>
         <Nombre texto={barbero.name} tope={190} alto={230} lugar={342} className="lg:hidden" />
         <Nombre texto={barbero.name} tope={300} alto={270} lugar={560} className="max-lg:hidden" como="p" />
       </div>
-      <div className="mt-4 flex h-[clamp(190px,30svh,290px)] lg:mt-6 lg:h-auto lg:min-h-0 lg:flex-1">{foto}</div>
-      <p className="bg-tinta px-6 py-3.5 text-lg font-bold text-fondo max-[350px]:px-4 lg:px-9 lg:py-5 lg:text-2xl">{atencion.texto}</p>
+      <UnaTinta url={barbero.background_url} className="mt-4 h-[clamp(190px,30svh,290px)] lg:mt-6 lg:h-auto lg:min-h-0 lg:flex-1" />
+      <p className="px-6 pt-4 text-lg font-bold max-[350px]:px-4 lg:px-9 lg:py-6 lg:text-2xl">{atencion.texto}</p>
     </header>
   );
 }
-
-/** Salón: todo al centro, con el logo sobre el borde de la foto. */
-function Salon({ barbero }: Datos) {
-  return (
-    <header id="portada" className="relative px-3.5 pt-3.5 lg:sticky lg:top-0 lg:h-dvh lg:p-5">
-      <div className="relative h-[clamp(200px,36svh,340px)] overflow-hidden rounded-[32px] bg-realce lg:h-full lg:rounded-[44px]">
-        <Imagen diseno="salon" url={barbero.background_url} className="absolute inset-0" />
-      </div>
-      <Avatar nombre={barbero.name} url={barbero.logo_url} className="absolute -bottom-12 left-1/2 size-26 -translate-x-1/2 border-5 border-fondo lg:hidden" />
-    </header>
-  );
-}
-
-const Titulo = ({ barbero, atencion, tope, alto }: Datos & { tope: number; alto: number }) => (
-  <div>
-    <Nombre texto={barbero.name} tope={tope} alto={alto} lugar={340} />
-    <p className="mt-2 text-lg text-suave"><Punto atencion={atencion} />{atencion.texto}</p>
-  </div>
+/** La foto impresa en su color: las sombras quedan de la tinta y las luces, del papel. */
+export const UnaTinta = ({ url, className }: { url: string | null; className?: string }) => (
+  <span aria-hidden="true" className={cx("relative isolate block overflow-hidden bg-[#f4f1ea]", className)}>
+    <Imagen diseno="afiche" url={url} filtro={enTinta} className="absolute inset-0" />
+    <span className="absolute inset-0 bg-(--sombra) mix-blend-lighten" />
+    <span className="absolute inset-0 bg-(--papel) mix-blend-multiply" />
+  </span>
 );
 
-/** Cómo se acomoda cada diseño: la cabecera, lo que va arriba del formulario y la hoja donde va todo eso. */
-export const FORMAS: Record<Diseno, { Cabecera: (d: Datos) => ReactNode; Arriba?: (d: Datos) => ReactNode; hoja?: string }> = {
-  negro: { Cabecera: Negro },
-  neon: { Cabecera: Neon },
-  vidrio: {
-    Cabecera: Vidrio, hoja: "vidriera mx-3 mb-3 rounded-[34px] pt-6.5 max-[350px]:mx-2 lg:my-5 lg:ml-0 lg:mr-5 lg:pt-0",
-    Arriba: (d) => <div className="mb-5 border-b pb-5 lg:hidden"><Titulo {...d} tope={50} alto={104} /></div>,
-  },
-  claro: { Cabecera: Claro, hoja: "-mt-9 rounded-t-[34px] bg-fondo pt-7 lg:mt-0 lg:rounded-none lg:pt-0", Arriba: (d) => <div className="mb-6"><Titulo {...d} tope={62} alto={124} /></div> },
-  afiche: { Cabecera: Afiche, hoja: "pt-6 lg:pt-0" },
-  salon: {
-    Cabecera: Salon, hoja: "pt-15 lg:pt-0",
-    Arriba: (d) => (
-      <div className="mb-7 flex flex-col items-center text-center">
-        <Avatar nombre={d.barbero.name} url={d.barbero.logo_url} className="mb-4 size-24 max-lg:hidden" />
-        <div className="w-full"><Titulo {...d} tope={58} alto={124} /></div>
-        <Redes barbero={d.barbero} como="bg-panel text-tinta hover:bg-realce" className="mt-4" />
+/** Sastre: la foto en colores, entera y sin nada encima, y el nombre abajo. */
+function Sastre({ barbero, atencion }: Datos) {
+  return (
+    <header id="portada" className="relative lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
+      <div className="relative h-[clamp(230px,42svh,420px)] overflow-hidden bg-panel lg:h-auto lg:min-h-0 lg:flex-1"><Imagen diseno="sastre" url={barbero.background_url} filtro={enColor} className="absolute inset-0" /></div>
+      <div className="px-6 pt-5.5 max-[350px]:px-4 lg:px-10 lg:pb-8 lg:pt-8">
+        <div className="flex items-center gap-3.5 lg:gap-5">
+          {barbero.logo_url && <Avatar nombre={barbero.name} url={barbero.logo_url} className="size-13 lg:size-18" />}
+          <div className="min-w-0 flex-1">
+            <Nombre texto={barbero.name} tope={barbero.logo_url ? 34 : 42} alto={84} lugar={barbero.logo_url ? 275 : 342} className="lg:hidden" />
+            <Nombre texto={barbero.name} tope={62} alto={124} lugar={barbero.logo_url ? 450 : 560} className="max-lg:hidden" como="p" />
+          </div>
+        </div>
+        <div className="mt-1.5 flex min-h-12 items-center justify-between lg:mt-3"><p className="text-[17px] text-suave lg:text-xl">{atencion.texto}</p><Redes barbero={barbero} como={SUELTO} /></div>
       </div>
-    ),
-  },
+    </header>
+  );
+}
+
+/** Cómo se acomoda cada diseño: la cabecera y el aire que lleva abajo. */
+export const FORMAS: Record<Diseno, { Cabecera: (d: Datos) => ReactNode; hoja?: string }> = {
+  negro: { Cabecera: Negro },
+  revista: { Cabecera: Revista, hoja: "pt-5 lg:pt-0" },
+  clasico: { Cabecera: Clasico, hoja: "pt-6 lg:pt-0" },
+  estudio: { Cabecera: Estudio, hoja: "pt-5 lg:pt-0" },
+  afiche: { Cabecera: Afiche, hoja: "pt-5 lg:pt-0" },
+  sastre: { Cabecera: Sastre, hoja: "pt-3 lg:pt-0" },
 };

@@ -30,7 +30,7 @@ export function PantallaDiseno() {
         {conDisenos && (
           <section aria-label="Diseños" className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:gap-x-5">
             {(Object.keys(DISENOS) as Diseno[]).map((d) => (
-              <button key={d} type="button" aria-pressed={d === actual} onClick={() => setMirando(d)} className="group block text-left">
+              <button key={d} type="button" aria-pressed={d === actual} onClick={() => setMirando(d)} className="group flex flex-col self-start text-left">
                 <span className={cx("block rounded-[18px] border-2 p-1 transition-[border-color,scale] group-active:scale-[0.98]", d === actual ? "border-tinta" : "border-transparent group-hover:border-borde")}><Muestra diseno={d} barbero={barbero} servicio={servicios.find((s) => s.active)} /></span>
                 <span className="mt-2.5 flex items-center gap-2 px-1.5 text-[19px] font-bold">{DISENOS[d].nombre}{d === actual && <span className="inline-flex items-center gap-1 rounded-full bg-tinta px-2.5 py-0.5 text-[13px] text-fondo"><Check className="size-3.5" strokeWidth={3.5} aria-hidden="true" />El tuyo</span>}</span>
                 <span className="block px-1.5 text-[15px] leading-snug text-suave">{DISENOS[d].dice}</span>

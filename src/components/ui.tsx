@@ -29,7 +29,7 @@ export function Boton({ v = "lleno", chico, ocupado, className, children, type =
 export const CUADRADO = "flex size-12 shrink-0 items-center justify-center rounded-campo bg-realce text-tinta transition-[scale,filter] hover:brightness-125 active:scale-95 disabled:pointer-events-none disabled:opacity-35 [&>svg]:size-6";
 
 /** Un lugar para escribir: la caja con el nombre adentro, arriba del texto. El aire va en los de adentro, para que responda en cualquier parte que se toque. */
-const CAJA = "rounded-campo bg-campo outline-2 -outline-offset-2 outline-transparent focus-within:outline-tinta has-[[aria-invalid=true]]:outline-mal";
+const CAJA = "caja rounded-campo bg-campo outline-2 -outline-offset-2 outline-transparent focus-within:outline-tinta has-[[aria-invalid=true]]:outline-mal";
 const LETRA = "block w-full min-w-0 bg-transparent font-semibold text-tinta outline-none placeholder:font-medium placeholder:text-suave/70";
 export const ETIQUETA = "block text-[15px] leading-snug text-suave";
 /** Un botón que se ve como texto. */

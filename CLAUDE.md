@@ -15,16 +15,17 @@ Hay una peluquería usándola todos los días. Leé también el README.
 
 ## Cómo tiene que verse
 
-- **Cada peluquero elige el diseño de su página** en Ajustes, Diseño: Negro, Neón, Vidrio, Claro, Afiche o Salón (`src/lib/diseno.ts`, `src/pages/publico/Cabecera.tsx` y los bloques `data-diseno` de `src/index.css`). El de siempre es Negro. A nadie se le cambia el diseño solo.
+- **Cada peluquero elige el diseño de su página** en Ajustes, Diseño: Negro, Revista, Clásico, Estudio, Afiche o Sastre (`src/lib/diseno.ts`, `src/pages/publico/Cabecera.tsx` y los bloques `data-diseno` de `src/index.css`). El de siempre es Negro. A nadie se le cambia el diseño solo.
 - El panel, la gestión y las páginas de venta van siempre en Negro. Lo que sigue describe ese diseño.
-- Con `?diseno=neon` en el link de un peluquero se ve una muestra: no guarda nada y no deja reservar.
+- Nada de colores flúor, brillos, vidrio borroso ni todo redondeado: al dueño del proyecto le parecen feos y hechos con IA. Los colores son de pintura (`tono` en `src/lib/franja.ts`).
+- Con `?diseno=revista` en el link de un peluquero se ve una muestra: no guarda nada y no deja reservar.
 - Negro, blanco y el poste de barbería. Títulos enormes, en mayúscula y letra angosta (`titulo`), y las fotos siempre en blanco y negro (`Portada`). Es el estilo que eligió el dueño del proyecto entre cuatro.
 - El único color es el del poste, y cada peluquero elige el suyo (`src/lib/franja.ts`). Va en el poste, en las franjas y en la mejor barra de los números. En ningún otro lado.
 - Lo blanco es lo que está elegido o lo que hay que tocar. Una sola cosa blanca importante por pantalla.
 - Que no se parezca a Canchazo. Tampoco papel recortado, ni verde con dorado y letra fina: ya se probaron y no van.
 - El día se elige con el calendario del teléfono (`<input type="date">`), no con una grilla propia.
 - No escribas colores sueltos: usá los nombres de `src/index.css` (`fondo`, `panel`, `realce`, `campo`, `tinta`, `suave`…).
-- La letra es Mona Sans, y los títulos de Claro, Afiche y Salón usan Bricolage Grotesque, Anton y Gloock. Todas están recortadas a lo que se usa en castellano (`src/letra`). Si hace falta un signo que no está, hay que volver a recortarla.
+- La letra es Mona Sans, y los títulos de Revista, Clásico y Afiche usan Gloock, Bevan y Anton. Todas están recortadas a lo que se usa en castellano (`src/letra`). Si hace falta un signo que no está, hay que volver a recortarla.
 - Los botones tienen 44 px de alto o más. Se revisa en un iPhone (Safari) de 390 de ancho, y que nada se salga a 320.
 
 ## Cómo se escribe

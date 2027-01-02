@@ -1,18 +1,18 @@
 import { createContext, useLayoutEffect } from "react";
-import { colorDe } from "./franja";
+import { colorDe, tonoDe } from "./franja";
 import type { Letra } from "./renglones";
 import type { Barbero } from "./types";
 
 /** El aspecto de la página de cada peluquero. Lo elige en Ajustes, Diseño. El panel y la venta van siempre en negro. */
-export type Diseno = "negro" | "neon" | "vidrio" | "claro" | "afiche" | "salon";
-type Ficha = { nombre: string; dice: string; /** Dónde se nota el color que eligió. */ color: string; /** La foto que va si no puso la suya. */ foto: string; letra: Letra; /** La foto sale en blanco y negro. */ gris?: true };
+export type Diseno = "negro" | "revista" | "clasico" | "estudio" | "afiche" | "sastre";
+type Ficha = { nombre: string; dice: string; /** Dónde se nota el color que eligió. */ color: string; letra: Letra; /** La foto sale en blanco y negro. */ gris?: true };
 export const DISENOS: Record<Diseno, Ficha> = {
-  negro: { nombre: "Negro", dice: "Con el poste y la foto en blanco y negro", color: "En el poste.", foto: "/portada.webp", letra: "alta", gris: true },
-  neon: { nombre: "Neón", dice: "De noche, con tu color prendido", color: "En la luz de la foto y de los botones.", foto: "/portada.webp", letra: "ancha", gris: true },
-  vidrio: { nombre: "Vidrio", dice: "Tu foto atrás de toda la página", color: "En el botón y en la hora elegida.", foto: "/portada-vidrio.webp", letra: "media" },
-  claro: { nombre: "Claro", dice: "Blanco, con tu foto en colores", color: "En los botones y en la hora elegida.", foto: "/portada-clara.webp", letra: "clara" },
-  afiche: { nombre: "Afiche", dice: "Todo de tu color, con letra gigante", color: "En toda la página.", foto: "/portada.webp", letra: "afiche", gris: true },
-  salon: { nombre: "Salón", dice: "Suave y elegante, todo al centro", color: "En el fondo, apenas, y en los botones.", foto: "/portada-salon.webp", letra: "salon" },
+  negro: { nombre: "Negro", dice: "Con el poste y la foto en blanco y negro", color: "En el poste.", letra: "alta", gris: true },
+  revista: { nombre: "Revista", dice: "Tu foto de tapa, con tu nombre arriba", color: "En el botón y en la hora elegida.", letra: "revista" },
+  clasico: { nombre: "Clásico", dice: "Como un cartel de barbería antigua", color: "En el cartel y en los botones.", letra: "clasica", gris: true },
+  estudio: { nombre: "Estudio", dice: "Gris claro, ordenado y sin vueltas", color: "En la franja al lado de la foto y en el botón.", letra: "media", gris: true },
+  afiche: { nombre: "Afiche", dice: "Todo de tu color, con letra gigante", color: "En toda la página.", letra: "afiche", gris: true },
+  sastre: { nombre: "Sastre", dice: "Oscuro, con tu foto grande en colores", color: "En el botón y en la hora elegida.", letra: "ancha" },
 };
 export const DISENO_DE_SIEMPRE: Diseno = "negro";
 export const esDiseno = (d: unknown): d is Diseno => typeof d === "string" && Object.hasOwn(DISENOS, d);
@@ -24,24 +24,20 @@ const mezclar = (a: string, b: string, cuanto: number) => { const x = aRgb(a), y
 const luz = (h: string) => { const [r, g, b] = aRgb(h).map((v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 /** Cuánto se distingue un color sobre otro. Para leer hace falta 4,5. */
 export const contraste = (a: string, b: string) => { const [x, y] = [luz(a), luz(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-/** `desde`, llevado hacia `hasta` lo justo para que se lea sobre ese fondo. */
-const legible = (desde: string, hasta: string, fondo: string) => { for (let i = 0; i < 20; i++) { const c = mezclar(desde, hasta, i / 20); if (contraste(c, fondo) >= 4.5) return c; } return hasta; };
-const NEGRO = "#0a0a0a", BLANCO = "#ffffff";
-/** Blanco o negro, el que se lea encima. Si los dos se leen, blanco. */
-const encimaDe = (h: string) => (contraste(BLANCO, h) >= 4.4 ? BLANCO : NEGRO);
+const NEGRO = "#0a0a0a", TINTA = "#161412", HUESO = "#f4f1ea";
+/** Hueso o tinta, el que se lea encima. */
+const encimaDe = (h: string) => (contraste(HUESO, h) >= 4.5 ? HUESO : TINTA);
 
 /** Los colores de un diseño que dependen del que eligió el peluquero. El resto está en index.css. */
-export function variables(d: Diseno, color: string): Record<string, string> {
-  const v: Record<string, string> = { "--franja": color };
-  if (d === "vidrio") return { ...v, "--boton": color, "--en-boton": encimaDe(color) };
-  if (d === "claro") return { ...v, "--boton": legible(color, NEGRO, BLANCO), "--en-boton": BLANCO };
-  if (d === "salon") {
-    const fondo = mezclar(BLANCO, color, 0.085), tinta = mezclar(NEGRO, color, 0.2);
-    return { ...v, "--fondo": fondo, "--tinta": tinta, "--suave": legible(mezclar(tinta, fondo, 0.42), tinta, fondo), "--realce": mezclar(BLANCO, color, 0.17), "--linea": mezclar(BLANCO, color, 0.26), "--borde": legible(color, NEGRO, fondo), "--boton": legible(color, NEGRO, fondo), "--en-boton": BLANCO };
-  }
+export function variables(d: Diseno, b: Pick<Barbero, "color"> | null | undefined): Record<string, string> {
+  const v: Record<string, string> = { "--franja": colorDe(b) }, tono = tonoDe(b), encima = encimaDe(tono);
+  if (d === "negro") return v;
+  Object.assign(v, { "--tono": tono, "--en-tono": encima, "--boton": tono, "--en-boton": encima });
+  // Sobre lo oscuro, un tono muy apagado no se ve: el botón va en hueso.
+  if (d === "sastre" && contraste(tono, "#1c1a18") < 1.9) Object.assign(v, { "--boton": HUESO, "--en-boton": TINTA });
   if (d === "afiche") {
-    const tinta = encimaDe(color), contra = tinta === BLANCO ? NEGRO : BLANCO;
-    return { ...v, "--fondo": color, "--tinta": tinta, "--suave": tinta, "--mal": tinta, "--panel": mezclar(color, contra, 0.16), "--campo": mezclar(color, contra, 0.16), "--realce": mezclar(color, contra, 0.26), "--linea": mezclar(color, tinta, 0.45), "--borde": tinta };
+    const contra = encima === HUESO ? NEGRO : "#ffffff";
+    Object.assign(v, { "--fondo": tono, "--tinta": encima, "--suave": encima, "--mal": encima, "--panel": mezclar(tono, contra, 0.2), "--campo": mezclar(tono, contra, 0.2), "--realce": mezclar(tono, contra, 0.34), "--linea": mezclar(tono, encima, 0.4), "--borde": encima, "--boton": encima, "--en-boton": encima === HUESO ? mezclar(tono, NEGRO, 0.15) : HUESO, "--sombra": encima === HUESO ? mezclar(tono, NEGRO, 0.55) : mezclar(TINTA, tono, 0.12), "--papel": encima === HUESO ? mezclar(HUESO, tono, 0.12) : mezclar(tono, "#ffffff", 0.12) });
   }
   return v;
 }
@@ -51,9 +47,9 @@ export const LetraDeTitulos = createContext<Letra>("alta");
 
 /** Viste toda la pantalla con el diseño del peluquero, y la deja en negro al salir. */
 export function useDiseno(b: Pick<Barbero, "diseno" | "color"> | null | undefined): Diseno {
-  const d = disenoDe(b), color = colorDe(b);
+  const d = disenoDe(b), color = b?.color ?? null;
   useLayoutEffect(() => {
-    const h = document.documentElement, v = variables(d, color), barra = document.querySelector('meta[name="theme-color"]');
+    const h = document.documentElement, v = variables(d, { color }), barra = document.querySelector('meta[name="theme-color"]');
     if (d !== "negro") h.dataset.diseno = d;
     for (const k in v) h.style.setProperty(k, v[k]);
     barra?.setAttribute("content", getComputedStyle(h).getPropertyValue("--fondo").trim());
