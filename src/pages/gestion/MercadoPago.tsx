@@ -26,32 +26,32 @@ export function MercadoPago({ listo }: { listo: () => void }) {
   return (
     <section id="mercado-pago" className="mt-14 scroll-mt-6">
       <h2 className="titulo text-[2.1rem]">Cobrar con Mercado Pago</h2>
-      {isPending ? <p className="mt-1.5 text-suave">Mirando tu cuenta.</p>
-        : isError ? <><p className="mt-1.5 text-suave">No pudimos preguntar cómo está. Fijate si tenés señal.</p><Boton v="gris" className="mt-4 w-full" onClick={() => refetch()}>Probar de nuevo</Boton></>
+      {isPending ? <p className="mt-2 text-suave">Mirando tu cuenta.</p>
+        : isError ? <><p className="mt-2 text-suave">No pudimos preguntar cómo está. Fijate si tenés señal.</p><Boton v="gris" className="mt-4 w-full" onClick={() => refetch()}>Probar de nuevo</Boton></>
         : (
           <>
             {data.cuenta && (
-              <div className="mt-4 rounded-canto bg-panel p-5">
-                <p className={cx("flex items-start gap-2.5 font-semibold", problema ? "text-ojo" : "text-bien")}>{problema ? <CircleAlert className="mt-0.5 size-6 shrink-0" aria-hidden="true" /> : <CircleCheck className="mt-0.5 size-6 shrink-0" aria-hidden="true" />}{problema ?? "Conectado"}</p>
+              <div className="mt-4 rounded-canto bg-panel p-4">
+                <p className={cx("flex items-start gap-2 font-semibold", problema ? "text-ojo" : "text-bien")}>{problema ? <CircleAlert className="mt-1 size-6 shrink-0" aria-hidden="true" /> : <CircleCheck className="mt-1 size-6 shrink-0" aria-hidden="true" />}{problema ?? "Conectado"}</p>
                 <p className="mt-2 text-suave [overflow-wrap:anywhere]">La plata de cada suscripción va a <span className="font-semibold text-tinta">{data.cuenta}</span>.</p>
               </div>
             )}
             {pegar ? (
               <>
-                {!data.cuenta && <p className="mt-1.5 text-suave">Cada peluquero nuevo paga su mes y la plata va directo a tu cuenta. Se conecta una sola vez, y desde la compu es más fácil.</p>}
+                {!data.cuenta && <p className="mt-2 text-suave">Cada peluquero nuevo paga su mes y la plata va directo a tu cuenta. Se conecta una sola vez, y desde la compu es más fácil.</p>}
                 <Pasos />
                 <Clave cambia={!!data.cuenta} quedo={quedo} volver={cambiar && data.anda ? () => setCambiar(false) : undefined} />
               </>
             ) : (
-              <div className="mt-2.5 grid gap-2.5">
-                <Boton v="gris" ocupado={ocupado === "muestra"} onClick={() => hacer("muestra", async () => { location.href = (await suscripcion<{ link: string }>({ accion: "muestra" })).link; await new Promise((ok) => setTimeout(ok, 6000)); })}><Eye className="size-5.5" aria-hidden="true" /> {ocupado === "muestra" ? "Abriendo Mercado Pago" : "Ver la pantalla de pago"}</Boton>
-                <div className="flex flex-wrap gap-x-7">
+              <div className="mt-2 grid gap-2">
+                <Boton v="gris" ocupado={ocupado === "muestra"} onClick={() => hacer("muestra", async () => { location.href = (await suscripcion<{ link: string }>({ accion: "muestra" })).link; await new Promise((ok) => setTimeout(ok, 6000)); })}><Eye className="size-6" aria-hidden="true" /> {ocupado === "muestra" ? "Abriendo Mercado Pago" : "Ver la pantalla de pago"}</Boton>
+                <div className="flex flex-wrap gap-x-8">
                   <Boton v="texto" onClick={() => setCambiar(true)}>Cambiar la clave</Boton>
                   <Boton v="texto" ocupado={ocupado === "sacar"} onClick={() => hacer("sacar", async () => { quedo(await suscripcion<Cuenta>({ accion: "desconectar" })); avisar("Desconectaste Mercado Pago."); })}>Desconectar</Boton>
                 </div>
               </div>
             )}
-            {error && <div className="mt-3"><MensajeError>{error}</MensajeError></div>}
+            {error && <div className="mt-4"><MensajeError>{error}</MensajeError></div>}
           </>
         )}
     </section>
@@ -60,8 +60,8 @@ export function MercadoPago({ listo }: { listo: () => void }) {
 
 const Paso = ({ n, children }: { n: number; children: ReactNode }) => <li className="flex gap-4 py-4"><span aria-hidden="true" className="titulo w-6 shrink-0 text-[1.9rem]">{n}</span><div className="min-w-0 flex-1 leading-snug">{children}</div></li>;
 const Pasos = () => (
-  <ol className="lista mt-3">
-    <Paso n={1}>Entrá a tus aplicaciones de Mercado Pago, con la cuenta donde querés recibir la plata.<div className="mt-3 flex"><a href={PANEL} target="_blank" rel="noreferrer" className={cx(estiloBoton("gris", true), "w-full sm:w-auto")}>Abrir Mercado Pago</a></div></Paso>
+  <ol className="lista mt-4">
+    <Paso n={1}>Entrá a tus aplicaciones de Mercado Pago, con la cuenta donde querés recibir la plata.<div className="mt-4 flex"><a href={PANEL} target="_blank" rel="noreferrer" className={cx(estiloBoton("gris", true), "w-full sm:w-auto")}>Abrir Mercado Pago</a></div></Paso>
     <Paso n={2}>Tocá <b>Crear aplicación</b>, elegí <b>Suscripciones</b> y de nombre ponele {MARCA}.</Paso>
     <Paso n={3}>Adentro de esa aplicación, tocá <b>Credenciales</b>, elegí <b>Producción</b> y activalas. Si te pide un sitio web, poné {location.host}.</Paso>
     <Paso n={4}>Copiá el <b>Access Token</b> (no la Public Key) y pegalo acá abajo.</Paso>
@@ -79,9 +79,9 @@ function Clave({ cambia, quedo, volver }: { cambia: boolean; quedo: (c: Cuenta) 
     setOcupado(false);
   }
   return (
-    <form onSubmit={conectar} noValidate className="mt-2 space-y-2.5">
+    <form onSubmit={conectar} noValidate className="mt-2 space-y-2">
       <Campo etiqueta="Access Token" type="password" name="access-token" autoComplete="off" autoCapitalize="none" spellCheck={false} value={clave} error={error} ayuda="Queda guardado en el servidor y no se vuelve a mostrar. No se lo pases a nadie." onChange={(e) => { setClave(e.target.value); setError(null); }} />
-      <div className="flex gap-2.5 pt-2.5">{volver && <Boton v="gris" disabled={ocupado} onClick={volver}>Volver</Boton>}<Boton type="submit" className="flex-1" ocupado={ocupado}>{ocupado ? "Comprobando" : cambia ? "Guardar la clave" : "Conectar"}</Boton></div>
+      <div className="flex gap-2 pt-2">{volver && <Boton v="gris" disabled={ocupado} onClick={volver}>Volver</Boton>}<Boton type="submit" className="flex-1" ocupado={ocupado}>{ocupado ? "Comprobando" : cambia ? "Guardar la clave" : "Conectar"}</Boton></div>
     </form>
   );
 }

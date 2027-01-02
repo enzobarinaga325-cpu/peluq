@@ -17,8 +17,8 @@ const BOTON = {
 };
 type Variante = keyof typeof BOTON;
 export const estiloBoton = (v: Variante = "lleno", chico = false) =>
-  cx("boton inline-flex items-center justify-center gap-2.5 text-center leading-tight transition-[scale,filter,background-color,opacity] active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none select-none",
-    chico ? "min-h-12 rounded-campo px-4.5 py-2 text-[17px] font-semibold" : "min-h-16 rounded-canto px-5 py-2.5 text-[19px] font-bold", v === "texto" ? "min-h-11 px-0 text-[17px] font-semibold" : !chico && "max-[350px]:px-3", BOTON[v]);
+  cx("boton inline-flex items-center justify-center gap-2 text-center leading-tight transition-[scale,filter,background-color,opacity] active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none select-none",
+    chico ? "min-h-12 rounded-campo px-4 py-2 text-[17px] font-semibold" : "min-h-16 rounded-canto px-4 py-2 text-[19px] font-bold", v === "texto" ? "min-h-11 px-0 text-[17px] font-semibold" : !chico && "max-[350px]:px-4", BOTON[v]);
 
 export function Boton({ v = "lleno", chico, ocupado, className, children, type = "button", ...p }:
   ButtonHTMLAttributes<HTMLButtonElement> & { v?: Variante; chico?: boolean; ocupado?: boolean }) {
@@ -41,10 +41,10 @@ export function Campo({ etiqueta, ayuda, error, className, antes, despues, grand
     <div className={className}>
       <div className={cx(CAJA, "flex items-center")}>
         <span className="min-w-0 flex-1">
-          <label htmlFor={id} className={cx(ETIQUETA, "cursor-text px-4 pt-2.5")}>{etiqueta}</label>
-          <span className="flex items-baseline">{antes && <label htmlFor={id} className="shrink-0 cursor-text pb-2.5 pl-4">{antes}</label>}<input {...p} id={id} aria-invalid={error ? true : undefined} aria-describedby={error || ayuda ? `${id}-n` : undefined} className={cx(LETRA, "px-4 pb-2.5", antes && "pl-0", despues && "pr-0", grande ? "titulo h-12.5 text-[2rem] font-black" : "h-9.5")} /></span>
+          <label htmlFor={id} className={cx(ETIQUETA, "cursor-text px-4 pt-2")}>{etiqueta}</label>
+          <span className="flex items-baseline">{antes && <label htmlFor={id} className="shrink-0 cursor-text pb-2 pl-4">{antes}</label>}<input {...p} id={id} aria-invalid={error ? true : undefined} aria-describedby={error || ayuda ? `${id}-n` : undefined} className={cx(LETRA, "px-4 pb-2", antes && "pl-0", despues && "pr-0", grande ? "titulo h-12.5 text-[2rem] font-black" : "h-9.5")} /></span>
         </span>
-        {despues && <span className="shrink-0 pl-3 pr-3.5">{despues}</span>}
+        {despues && <span className="shrink-0 pl-4 pr-4">{despues}</span>}
       </div>
       {(error || ayuda) && <p id={`${id}-n`} className={cx("mt-2 text-[15px] leading-snug", error ? "font-semibold text-mal" : "text-suave")}>{error || ayuda}</p>}
     </div>
@@ -57,15 +57,15 @@ export function Elegir({ etiqueta, oculta, children, className, ...p }: SelectHT
     <div className={className}>
       <span className={cx(CAJA, "relative block overflow-hidden")}>{/* Safari ensancha la página con el texto de una lista angosta */}
         <label htmlFor={id} className={oculta ? "sr-only" : cx(ETIQUETA, "pointer-events-none absolute left-4 top-2.5")}>{etiqueta}</label>
-        <select id={id} {...p} className={cx(LETRA, "cursor-pointer appearance-none truncate pl-4 pr-11 [&>option]:bg-panel [&>option]:text-tinta", oculta ? "h-14" : "h-[4.29rem] pb-2.5 pt-[1.91rem]")}>{children}</select>
-        <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-5.5 -translate-y-1/2 text-suave max-[350px]:top-[60%]" aria-hidden="true" />
+        <select id={id} {...p} className={cx(LETRA, "cursor-pointer appearance-none truncate pl-4 pr-12 [&>option]:bg-panel [&>option]:text-tinta", oculta ? "h-14" : "h-[4.29rem] pb-2 pt-[1.91rem]")}>{children}</select>
+        <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-6 -translate-y-1/2 text-suave max-[350px]:top-[60%]" aria-hidden="true" />
       </span>
     </div>
   );
 }
 
 export function Tilde({ marcado, cambiar, children, className }: { marcado: boolean; cambiar: (v: boolean) => void; children: ReactNode; className?: string }) {
-  return <label className={cx("flex min-h-12 cursor-pointer items-center gap-3", className)}><span className="relative size-7 shrink-0"><input type="checkbox" checked={marcado} onChange={(e) => cambiar(e.target.checked)} className="peer block size-7 cursor-pointer appearance-none rounded-lg border-2 border-borde checked:border-tinta checked:bg-tinta" /><Check className="pointer-events-none absolute inset-1 size-5 stroke-[3.5] text-fondo opacity-0 peer-checked:opacity-100" aria-hidden="true" /></span><span>{children}</span></label>;
+  return <label className={cx("flex min-h-12 cursor-pointer items-center gap-4", className)}><span className="relative size-7 shrink-0"><input type="checkbox" checked={marcado} onChange={(e) => cambiar(e.target.checked)} className="peer block size-7 cursor-pointer appearance-none rounded-lg border-2 border-borde checked:border-tinta checked:bg-tinta" /><Check className="pointer-events-none absolute inset-1 size-5 stroke-[3.5] text-fondo opacity-0 peer-checked:opacity-100" aria-hidden="true" /></span><span>{children}</span></label>;
 }
 
 /** Prender o apagar algo. */
@@ -83,7 +83,7 @@ export function Opciones<T extends string>({ etiqueta, valor, cambiar, lista }: 
     <fieldset>
       <legend className="sr-only">{etiqueta}</legend>
       {lista.map(([v, texto]) => (
-        <label key={v} className="flex min-h-13 cursor-pointer items-center gap-3.5 rounded-campo has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tinta">
+        <label key={v} className="flex min-h-13 cursor-pointer items-center gap-4 rounded-campo has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tinta">
           <input type="radio" name={id} className="sr-only" checked={v === valor} onChange={() => cambiar(v)} />
           <Redondel on={v === valor} /><span className={cx("py-2", v === valor ? "font-semibold" : "text-suave")}>{texto}</span>
         </label>
@@ -108,10 +108,10 @@ export function Cargando({ texto = "Cargando", className }: { texto?: string; cl
 export function Falla({ titulo, children, probar }: { titulo: string; children?: ReactNode; probar?: () => void }) {
   return (
     <div role="alert" className="mx-auto flex min-h-[70dvh] max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
-      <Poste ancho={20} alto={72} className="mb-3" />
+      <Poste ancho={20} alto={72} className="mb-4" />
       <h1 className="titulo text-[2.7rem]">{titulo}</h1>
       {children && <div className="text-suave">{children}</div>}
-      {probar && <Boton className="mt-3 w-full max-w-xs" onClick={probar}>Probar de nuevo</Boton>}
+      {probar && <Boton className="mt-4 w-full max-w-xs" onClick={probar}>Probar de nuevo</Boton>}
     </div>
   );
 }
@@ -184,11 +184,11 @@ export function Hoja({ abierta, cerrar, titulo, children, ancha }: { abierta: bo
       className={cx("encima m-0 mt-auto max-h-[92dvh] w-full max-w-none flex-col overflow-hidden rounded-t-hoja bg-panel text-tinta open:flex open:animate-subir backdrop:bg-black/70 sm:m-auto sm:rounded-hoja", ancha ? "sm:max-w-2xl" : "sm:max-w-md")}>
       {abierta && (
         <>
-          <div className="flex items-start gap-3 px-5 pb-4 pt-5">
+          <div className="flex items-start gap-4 px-4 pb-4 pt-6">
             <h2 id={id} className="titulo min-w-0 flex-1 pt-2 text-[2.1rem] [overflow-wrap:anywhere]">{titulo}</h2>
             <button type="button" onClick={cerrar} aria-label="Cerrar" className={cx(CUADRADO, "rounded-full")}><X aria-hidden="true" /></button>
           </div>
-          <div className="overflow-y-auto overscroll-contain px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-1">{children}</div>
+          <div className="overflow-y-auto overscroll-contain px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-1">{children}</div>
         </>
       )}
     </dialog>

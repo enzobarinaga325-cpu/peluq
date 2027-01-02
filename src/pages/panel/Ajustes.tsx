@@ -66,17 +66,17 @@ function Indice() {
   const cerrado = excepciones.find((e) => e.is_closed && e.date >= hoy);
   const pago = plan && estadoDe(plan, cobros, hoy);
   const fila = (a: string, Icono: LucideIcon, titulo: string, detalle: ReactNode) => (
-    <li><Link to={`/panel/ajustes/${a}`} className="group flex min-h-20 items-center gap-4.5 py-3"><Icono className="size-6.5 shrink-0" aria-hidden="true" /><span className="min-w-0 flex-1 leading-snug"><span className="block text-[19px] font-bold">{titulo}</span><span className="block text-[15px] text-suave">{detalle}</span></span><ChevronRight className="size-5.5 shrink-0 text-suave group-hover:text-tinta" aria-hidden="true" /></Link></li>
+    <li><Link to={`/panel/ajustes/${a}`} className="group flex min-h-20 items-center gap-4 py-4"><Icono className="size-6.5 shrink-0" aria-hidden="true" /><span className="min-w-0 flex-1 leading-snug"><span className="block text-[19px] font-bold">{titulo}</span><span className="block text-[15px] text-suave">{detalle}</span></span><ChevronRight className="size-6 shrink-0 text-suave group-hover:text-tinta" aria-hidden="true" /></Link></li>
   );
   return (
     <>
       <Encabezado titulo="Ajustes" />
       <Cuerpo ancho="max-w-3xl">
-        <section aria-label="Tu página" className="rounded-[18px] bg-panel p-5">
-          <div className="flex items-center gap-4"><Avatar nombre={barbero.name} url={barbero.logo_url} className="size-17" /><span className="min-w-0 flex-1"><Nombre como="p" texto={barbero.name} tope={34} alto={64} lugar={210} /><span className="mt-1.5 block text-[15px] text-suave [overflow-wrap:anywhere]">{enlaceCorto(barbero.slug)}</span></span></div>
-          <div className="mt-5 grid grid-cols-2 gap-2 max-[350px]:grid-cols-1">
-            <Boton chico className="px-2" onClick={() => compartir(barbero.name, barbero.slug)}><Share2 className="size-5.5 lg:hidden" aria-hidden="true" /><Copy className="hidden size-5.5 lg:block" aria-hidden="true" /> <span className="lg:hidden">Compartir</span><span className="hidden lg:inline">Copiar el link</span></Boton>
-            <a href={`/${barbero.slug}`} target="_blank" rel="noreferrer" className={cx(estiloBoton("gris", true), "px-2")}><ExternalLink className="size-5.5 max-sm:hidden" aria-hidden="true" /> Ver mi página</a>
+        <section aria-label="Tu página" className="rounded-canto bg-panel p-4">
+          <div className="flex items-center gap-4"><Avatar nombre={barbero.name} url={barbero.logo_url} className="size-17" /><span className="min-w-0 flex-1"><Nombre como="p" texto={barbero.name} tope={34} alto={64} lugar={210} /><span className="mt-2 block text-[15px] text-suave [overflow-wrap:anywhere]">{enlaceCorto(barbero.slug)}</span></span></div>
+          <div className="mt-6 grid grid-cols-2 gap-2 max-[350px]:grid-cols-1">
+            <Boton chico className="px-2" onClick={() => compartir(barbero.name, barbero.slug)}><Share2 className="size-6 lg:hidden" aria-hidden="true" /><Copy className="hidden size-6 lg:block" aria-hidden="true" /> <span className="lg:hidden">Compartir</span><span className="hidden lg:inline">Copiar el link</span></Boton>
+            <a href={`/${barbero.slug}`} target="_blank" rel="noreferrer" className={cx(estiloBoton("gris", true), "px-2")}><ExternalLink className="size-6 max-sm:hidden" aria-hidden="true" /> Ver mi página</a>
           </div>
         </section>
         <ul className="lista mt-4">

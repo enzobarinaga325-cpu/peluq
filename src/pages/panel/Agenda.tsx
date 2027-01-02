@@ -41,20 +41,20 @@ export function Agenda() {
     <>
       <Tope className="relative">
         <Calendario valor={fecha} cambiar={ir} etiqueta={`${fechaLarga(fecha)}. Elegir otro día`} className="lg:w-fit lg:pr-4">
-          <h1 className={TITULO} style={{ "--entra": `calc((100vw - 5.2rem) / ${anchoTitulo(abajo).toFixed(2)})` } as CSSProperties}><span className="block">{arriba}</span> <span className="flex items-center gap-1.5 whitespace-nowrap">{abajo}<ChevronDown className="size-7 shrink-0 text-suave" strokeWidth={2.6} aria-hidden="true" /></span></h1>
+          <h1 className={TITULO} style={{ "--entra": `calc((100vw - 5.2rem) / ${anchoTitulo(abajo).toFixed(2)})` } as CSSProperties}><span className="block">{arriba}</span> <span className="flex items-center gap-2 whitespace-nowrap">{abajo}<ChevronDown className="size-7 shrink-0 text-suave" aria-hidden="true" /></span></h1>
         </Calendario>
         <span className="absolute right-6 top-[calc(1.6rem+env(safe-area-inset-top))] flex gap-2 max-[350px]:right-4 lg:right-10 lg:top-10">
           <button type="button" onClick={() => ir(sumarDias(fecha, -1))} aria-label="Día anterior" className={cx(CUADRADO, "bg-panel")}><ChevronLeft aria-hidden="true" /></button>
           <button type="button" onClick={() => ir(sumarDias(fecha, 1))} aria-label="Día siguiente" className={cx(CUADRADO, "bg-panel")}><ChevronRight aria-hidden="true" /></button>
         </span>
-        <p className="mt-3 flex min-h-8 items-center gap-5">
+        <p className="mt-4 flex min-h-8 items-center gap-4">
           {!clientes ? <span className="text-suave">Cargando</span> : clientes.length ? <><span className="text-suave"><b className="font-bold text-tinta">{clientes.length}</b> {clientes.length === 1 ? "turno" : "turnos"}</span><b className="font-bold">{plata(cobra)}</b></> : <span className="text-suave">{tramos.length ? "Sin turnos" : "Cerrado"}</span>}
-          {fecha !== hoy && <button type="button" onClick={() => ir(hoy)} className={cx(ENLACE, "-my-2 ml-auto min-h-12 lg:ml-3")}>Volver a hoy</button>}
+          {fecha !== hoy && <button type="button" onClick={() => ir(hoy)} className={cx(ENLACE, "-my-2 ml-auto min-h-12 lg:ml-4")}>Volver a hoy</button>}
         </p>
       </Tope>
       <Cuerpo className="pt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-10 lg:pt-6">
         <div>
-          {falla && turnos && <p role="status" className="mb-4 flex items-center gap-3 rounded-canto bg-ojo px-4.5 py-2.5 font-semibold text-fondo"><span className="flex-1">Sin conexión: puede faltar algún turno nuevo.</span><button type="button" onClick={() => probar()} className="min-h-10 underline underline-offset-4">Probar</button></p>}
+          {falla && turnos && <p role="status" className="mb-4 flex items-center gap-4 rounded-canto bg-ojo px-4 py-2 font-semibold text-fondo"><span className="flex-1">Sin conexión: puede faltar algún turno nuevo.</span><button type="button" onClick={() => probar()} className="min-h-10 underline underline-offset-4">Probar</button></p>}
           {fecha === hoy && <Novedades ir={ir} />}
           {turnos ? <Rollo fecha={fecha} turnos={turnos} /> : falla ? <Falla titulo="No hay conexión" probar={() => probar()}>No pudimos traer los turnos.</Falla> : <Cargando className="min-h-80" />}
           {fecha >= hoy && turnos && <AccionesDelDia fecha={fecha} conAvisos={!!clientes?.some((t) => !terminado(t, hoy, min) && t.client_phone.trim().length > 7)} abierto={tramos.length > 0} />}
@@ -93,22 +93,22 @@ function Rollo({ fecha, turnos }: { fecha: string; turnos: Appointment[] }) {
   return (
     <section aria-label="Turnos del día">
       {!tramos.length && (
-        <div className="mb-5 rounded-[18px] bg-panel p-5">
+        <div className="mb-6 rounded-canto bg-panel p-4">
           <p className="titulo text-[2.1rem]">{especial ? "Cerrado" : `Los ${DIAS_PLURAL[diaSemana(fecha)]} no atendés`}</p>
           <p className="mt-2 text-suave">{fecha < hoy ? "Ese día no hubo turnos por la página." : "En tu página aparece como cerrado y nadie puede sacar turno."}</p>
           {fecha >= hoy && (especial ? <Boton v="gris" chico className="mt-4" ocupado={ocupado} onClick={reabrir}>Abrir este día</Boton> : <Boton v="gris" chico className="mt-4" onClick={() => abrir({ tipo: "horario", fecha })}>Atender solo este día</Boton>)}
           {vivos.length > 0 && <p className="mt-4 font-semibold text-ojo">{vivos.length === 1 ? "Quedó 1 turno anotado" : `Quedaron ${vivos.length} turnos anotados`} en un día cerrado. Cancelalos o avisales.</p>}
         </div>
       )}
-      {especial && !especial.is_closed && <p className="pb-3 font-semibold text-ojo">Horario especial: de {hora(tramos[0]?.de ?? 0)} a {hora(tramos.at(-1)?.a ?? 0)}</p>}
+      {especial && !especial.is_closed && <p className="pb-4 font-semibold text-ojo">Horario especial: de {hora(tramos[0]?.de ?? 0)} a {hora(tramos.at(-1)?.a ?? 0)}</p>}
       {pasados.length > 0 && (
         <button type="button" aria-expanded={verPasados} onClick={() => setVerPasados(!verPasados)} className="flex min-h-13 w-full items-center gap-2 text-left text-suave hover:text-tinta">
           <span className="flex-1">{pasados.length === 1 ? "Ya pasó 1 turno" : `Ya pasaron ${pasados.length} turnos`}</span><ChevronDown className={cx("size-6 transition-transform", verPasados && "rotate-180")} aria-hidden="true" />
         </button>
       )}
-      {verPasados && <ul className="lista mb-3 border-y">{pasados.map((t) => <li key={t.id}><FilaTurno t={t} apagado /></li>)}</ul>}
+      {verPasados && <ul className="lista mb-4 border-y">{pasados.map((t) => <li key={t.id}><FilaTurno t={t} apagado /></li>)}</ul>}
       {primero && <EnElSillon t={primero} />}
-      {!filas.length && tramos.length > 0 && <p className="rounded-[18px] bg-panel p-5 text-lg">{fecha < hoy ? "No hubo turnos." : pasados.length ? "No queda nada más por hoy." : "Por hoy ya terminaste."}</p>}
+      {!filas.length && tramos.length > 0 && <p className="rounded-canto bg-panel p-4 text-lg">{fecha < hoy ? "No hubo turnos." : pasados.length ? "No queda nada más por hoy." : "Por hoy ya terminaste."}</p>}
       <ul className="lista">
         {resto.map(({ de, t, libre }) => (
           <li key={t?.id ?? `l${de}`}>
@@ -126,7 +126,7 @@ function Rollo({ fecha, turnos }: { fecha: string; turnos: Appointment[] }) {
   );
 }
 
-const FILA = "flex min-h-18 w-full items-center gap-3 py-3.5 text-left";
+const FILA = "flex min-h-18 w-full items-center gap-4 py-4 text-left";
 const HORA = "titulo w-23 shrink-0 text-[2.05rem] tracking-normal";
 
 /** Lo primero que se ve hoy: a quién le estás cortando o quién sigue. */
@@ -135,10 +135,10 @@ function EnElSillon({ t }: { t: Appointment }) {
   const servicio = base.servicios.length > 1 ? base.servicios.find((s) => s.id === t.service_id)?.name : null;
   const sentado = aMin(t.start_time) <= min;
   return (
-    <button type="button" onClick={() => abrir({ tipo: "turno", turno: t })} className="blanca mb-1.5 flex w-full items-center gap-4 rounded-[18px] py-4.5 pl-5 pr-4.5 text-left transition-[scale] active:scale-[0.99]">
+    <button type="button" onClick={() => abrir({ tipo: "turno", turno: t })} className="blanca mb-2 flex w-full items-center gap-4 rounded-canto py-4 pl-4 pr-4 text-left transition-[scale] active:scale-[0.99]">
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold text-suave">{sentado ? `En el sillón hasta las ${hora(t.end_time)}` : `Sigue a las ${hora(t.start_time)}`}</span>
-        <Nombre como="span" texto={t.client_name || "Sin nombre"} tope={44} alto={84} lugar={250} className="mt-2.5" />
+        <Nombre como="span" texto={t.client_name || "Sin nombre"} tope={44} alto={84} lugar={250} className="mt-2" />
         {servicio && <span className="mt-2 block text-suave">{mayuscula(servicio)}</span>}
       </span>
       <Poste ancho={17} alto={54} gira={sentado} />
@@ -158,7 +158,7 @@ export function FilaTurno({ t, apagado }: { t: Appointment; apagado?: boolean })
         <span className="block text-[15px] text-suave">{bloqueo ? `Bloqueado hasta las ${hora(t.end_time)}` : mayuscula(servicio?.name ?? "Turno")}</span>
       </span>
       {t.recurring_id && <Repeat className="size-5 shrink-0 text-suave" role="img" aria-label="Turno fijo" />}
-      <ChevronRight className="size-5.5 shrink-0 text-suave group-hover:text-tinta" aria-hidden="true" />
+      <ChevronRight className="size-6 shrink-0 text-suave group-hover:text-tinta" aria-hidden="true" />
     </button>
   );
 }
@@ -176,9 +176,9 @@ function Cancelados({ turnos }: { turnos: Appointment[] }) {
   return (
     <details className="group border-t text-suave">
       <summary className="flex min-h-14 list-none items-center gap-2 [&::-webkit-details-marker]:hidden"><span className="flex-1">{cuantos(turnos.length, "turno cancelado", "turnos cancelados")}</span><ChevronDown className="size-6 group-open:rotate-180" aria-hidden="true" /></summary>
-      <ul className="pb-3">
+      <ul className="pb-4">
         {turnos.map((t) => (
-          <li key={t.id} className="flex min-h-14 items-center gap-3 py-1.5"><span className="titulo w-23 shrink-0 text-[1.6rem] tracking-normal">{hora(t.start_time)}</span><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{t.client_name}{t.cancelled_by === "cliente" && <span className="block text-sm">Lo canceló desde la página</span>}</span>
+          <li key={t.id} className="flex min-h-14 items-center gap-4 py-2"><span className="titulo w-23 shrink-0 text-[1.6rem] tracking-normal">{hora(t.start_time)}</span><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{t.client_name}{t.cancelled_by === "cliente" && <span className="block text-sm">Lo canceló desde la página</span>}</span>
             {!terminado(t, hoy, min) && <button type="button" disabled={ocupado} onClick={() => volver(t)} className={cx(ENLACE, "min-h-12 shrink-0 text-tinta")}>Volver a poner</button>}</li>
         ))}
       </ul>
@@ -190,7 +190,7 @@ function AccionesDelDia({ fecha, conAvisos, abierto }: { fecha: string; conAviso
   const { abrir } = usePanel();
   const opcion = (Icono: LucideIcon, texto: string, hacer: () => void) => <button key={texto} type="button" onClick={hacer} className="flex min-h-28 flex-col items-start justify-between gap-4 rounded-canto bg-panel p-4 text-left font-semibold leading-snug transition-[scale,background-color] hover:bg-realce active:scale-[0.98]"><Icono className="size-6.5" aria-hidden="true" /> {texto}</button>;
   return (
-    <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
       {conAvisos && opcion(BellRing, "Mandar recordatorios", () => abrir({ tipo: "avisar", fecha }))}
       {opcion(Ban, "Bloquear un rato", () => abrir({ tipo: "anotar", fecha, bloquear: true }))}
       {abierto && opcion(Clock, "Cambiar el horario", () => abrir({ tipo: "horario", fecha }))}
@@ -213,11 +213,11 @@ function Novedades({ ir }: { ir: (f: string) => void }) {
   if (!nuevos.length) return null;
   const listo = () => { const n = new Date().toISOString(); recordar(clave, n); setVisto(n); };
   return (
-    <section aria-label="Novedades" className="mb-5 rounded-[18px] bg-panel px-5 pb-2 pt-4">
-      <div className="flex items-start gap-3"><h2 className="titulo flex-1 pt-1.5 text-[1.7rem]">Desde la última vez</h2><Boton v="gris" chico className="min-h-11 px-4 text-base" onClick={listo}>Ya lo vi</Boton></div>
+    <section aria-label="Novedades" className="mb-6 rounded-canto bg-panel px-4 pb-2 pt-4">
+      <div className="flex items-start gap-4"><h2 className="titulo flex-1 pt-2 text-[1.7rem]">Desde la última vez</h2><Boton v="gris" chico className="min-h-11 px-4 text-base" onClick={listo}>Ya lo vi</Boton></div>
       <ul className="lista mt-2">
         {(todas ? nuevos : nuevos.slice(0, 3)).map(({ t, saco }) => (
-          <li key={t.id}><button type="button" onClick={() => ir(t.date)} className="flex min-h-16 w-full items-center gap-3 py-2 text-left"><span className="min-w-0 flex-1 leading-snug"><span className="font-bold">{t.client_name}</span> <span className={saco ? "" : "font-semibold text-mal"}>{saco ? "sacó turno" : "canceló"}</span><span className="block text-[15px] text-suave">{mayuscula(nombreDia(t.date, hoy))} a las {hora(t.start_time)}</span></span><ChevronRight className="size-5.5 shrink-0 text-suave" aria-hidden="true" /></button></li>
+          <li key={t.id}><button type="button" onClick={() => ir(t.date)} className="flex min-h-16 w-full items-center gap-4 py-2 text-left"><span className="min-w-0 flex-1 leading-snug"><span className="font-bold">{t.client_name}</span> <span className={saco ? "" : "font-semibold text-mal"}>{saco ? "sacó turno" : "canceló"}</span><span className="block text-[15px] text-suave">{mayuscula(nombreDia(t.date, hoy))} a las {hora(t.start_time)}</span></span><ChevronRight className="size-6 shrink-0 text-suave" aria-hidden="true" /></button></li>
         ))}
       </ul>
       {!todas && nuevos.length > 3 && <button type="button" onClick={() => setTodas(true)} className={cx(ENLACE, "min-h-12")}>Ver {nuevos.length - 3} más</button>}
@@ -232,14 +232,14 @@ function ProximosDias({ ir }: { ir: (f: string) => void }) {
   const paso = Math.min(...base.servicios.filter((s) => s.active).map((s) => s.duration_minutes), 60);
   if (!data) return null;
   return (
-    <section aria-labelledby="proximos" className="mt-9 lg:mt-0 lg:rounded-[18px] lg:bg-panel lg:p-6">
+    <section aria-labelledby="proximos" className="mt-8 lg:mt-0 lg:rounded-canto lg:bg-panel lg:p-6">
       <h2 id="proximos" className="titulo mb-2 text-[2.1rem]">Los próximos días</h2>
       <ul className="lista">
         {Array.from({ length: 8 }, (_, i) => sumarDias(hoy, i + 1)).map((f) => {
           const del = data.filter((t) => t.date === f && vigente(t)), n = del.filter((t) => !esBloqueo(t)).length;
           const tramos = tramosDelDia(f, base.horarios, base.excepciones), libres = horariosLibres(tramos, ocupadosDe(f, del), paso).length;
           return (
-            <li key={f}><button type="button" onClick={() => ir(f)} className="group flex min-h-14 w-full items-center gap-3 text-left">
+            <li key={f}><button type="button" onClick={() => ir(f)} className="group flex min-h-14 w-full items-center gap-4 text-left">
               <span className={cx("flex-1 group-hover:underline underline-offset-4", tramos.length ? "font-semibold" : "text-suave")}>{mayuscula(nombreDia(f, hoy))}</span>
               {tramos.length || n ? <><span>{cuantos(n, "turno", "turnos")}</span><span className="w-22 text-right text-[15px] text-suave">{!tramos.length ? "cerrado" : libres ? cuantos(libres, "lugar", "lugares") : "lleno"}</span></> : <span className="text-[15px] text-suave">cerrado</span>}
             </button></li>

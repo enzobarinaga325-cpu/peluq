@@ -34,16 +34,16 @@ export function VerCliente({ clave }: { clave: string }) {
     <Hoja abierta cerrar={cerrar} titulo={c.nombre}>
       {c.telefono && <p className="text-lg font-semibold">{telefonoLindo(c.telefono)}</p>}
       <p className="mt-1 text-suave">{c.visitas ? `Vino ${c.visitas === 1 ? "1 vez" : `${c.visitas} veces`}${cada ? `, suele venir ${cada}` : ""}. La última, ${haceCuanto(c.ultima!, hoy)}.` : "Todavía no vino nunca."}{c.cancelados > 0 && ` Canceló ${c.cancelados === 1 ? "1 vez" : `${c.cancelados} veces`}.`}</p>
-      <div className="mt-5 grid gap-2.5">
-        {c.proximo && <button type="button" onClick={() => abrir({ tipo: "turno", turno: c.proximo! })} className="flex min-h-17 items-center gap-3 rounded-canto bg-campo px-4 py-3 text-left transition-colors hover:bg-linea"><span className="flex-1 leading-snug"><span className="block text-[15px] text-suave">Próximo turno</span><span className="text-lg font-bold">{mayuscula(nombreDia(c.proximo.date, hoy))} a las {hora(c.proximo.start_time)}</span></span><ChevronRight className="size-5.5 shrink-0 text-suave" aria-hidden="true" /></button>}
-        {c.fijo && <button type="button" onClick={() => abrir({ tipo: "fijo", fijo: c.fijo! })} className="flex min-h-17 items-center gap-3 rounded-canto bg-campo px-4 py-3 text-left transition-colors hover:bg-linea"><Repeat className="size-5.5 shrink-0" aria-hidden="true" /><span className="flex-1 font-semibold leading-snug">Viene todos los {DIAS_PLURAL[c.fijo.day_of_week]} a las {hora(c.fijo.start_time)}</span><ChevronRight className="size-5.5 shrink-0 text-suave" aria-hidden="true" /></button>}
-        {c.telefono && <a href={enlaceWhatsapp(c.telefono)} target="_blank" rel="noreferrer" className={estiloBoton()}><MessageCircle className="size-5.5" aria-hidden="true" /> Escribirle por WhatsApp</a>}
+      <div className="mt-6 grid gap-2">
+        {c.proximo && <button type="button" onClick={() => abrir({ tipo: "turno", turno: c.proximo! })} className="flex min-h-17 items-center gap-4 rounded-canto bg-campo px-4 py-4 text-left transition-colors hover:bg-linea"><span className="flex-1 leading-snug"><span className="block text-[15px] text-suave">Próximo turno</span><span className="text-lg font-bold">{mayuscula(nombreDia(c.proximo.date, hoy))} a las {hora(c.proximo.start_time)}</span></span><ChevronRight className="size-6 shrink-0 text-suave" aria-hidden="true" /></button>}
+        {c.fijo && <button type="button" onClick={() => abrir({ tipo: "fijo", fijo: c.fijo! })} className="flex min-h-17 items-center gap-4 rounded-canto bg-campo px-4 py-4 text-left transition-colors hover:bg-linea"><Repeat className="size-6 shrink-0" aria-hidden="true" /><span className="flex-1 font-semibold leading-snug">Viene todos los {DIAS_PLURAL[c.fijo.day_of_week]} a las {hora(c.fijo.start_time)}</span><ChevronRight className="size-6 shrink-0 text-suave" aria-hidden="true" /></button>}
+        {c.telefono && <a href={enlaceWhatsapp(c.telefono)} target="_blank" rel="noreferrer" className={estiloBoton()}><MessageCircle className="size-6" aria-hidden="true" /> Escribirle por WhatsApp</a>}
         <Boton v="gris" onClick={() => abrir({ tipo: "anotar", nombre: c.nombre, telefono: c.telefono ?? "" })}>Anotarle un turno</Boton>
       </div>
       {lista.length > 0 && (
         <>
           <h3 className="titulo mt-8 text-2xl">Sus turnos</h3>
-          <ul className="lista mt-1.5">{ver.map((t) => <li key={t.id} className={cx("flex min-h-12 items-center gap-3", !vigente(t) && "text-suave")}><span className="flex-1">{numeroDia(t.date)} de {MESES[mesDe(t.date)]}{t.date.slice(0, 4) !== hoy.slice(0, 4) && ` de ${t.date.slice(0, 4)}`}, {hora(t.start_time)}</span><span className={vigente(t) ? "font-bold" : ""}>{vigente(t) ? plata(t.price) : "canceló"}</span></li>)}</ul>
+          <ul className="lista mt-2">{ver.map((t) => <li key={t.id} className={cx("flex min-h-12 items-center gap-4", !vigente(t) && "text-suave")}><span className="flex-1">{numeroDia(t.date)} de {MESES[mesDe(t.date)]}{t.date.slice(0, 4) !== hoy.slice(0, 4) && ` de ${t.date.slice(0, 4)}`}, {hora(t.start_time)}</span><span className={vigente(t) ? "font-bold" : ""}>{vigente(t) ? plata(t.price) : "canceló"}</span></li>)}</ul>
           {lista.length > ver.length && <Boton v="texto" onClick={() => setTodos(true)}>Ver los {lista.length}</Boton>}
         </>
       )}
@@ -80,18 +80,18 @@ export function FormFijo({ fijo }: { fijo?: RecurringAppointment }) {
   }
   return (
     <Hoja abierta cerrar={cerrar} titulo={fijo ? "Turno fijo" : "Nuevo turno fijo"}>
-      <form onSubmit={guardar} noValidate className="space-y-2.5">
+      <form onSubmit={guardar} noValidate className="space-y-2">
         <Campo etiqueta="Nombre" value={nombre} autoComplete="off" autoCapitalize="words" maxLength={80} onChange={(e) => { setNombre(e.target.value); setError(null); }} />
         <Campo etiqueta="Celular (si lo tenés)" type="tel" inputMode="tel" autoComplete="off" maxLength={25} value={tel} onChange={(e) => { setTel(e.target.value); setError(null); }} />
-        <div className="flex gap-2.5">
+        <div className="flex gap-2">
           <Elegir etiqueta="Todos los" value={dia} onChange={(e) => setDia(Number(e.target.value))} className="min-w-0 flex-1">{SEMANA.map((d) => <option key={d} value={d}>{DIAS[d]}</option>)}</Elegir>
           <Campo etiqueta="A las" type="time" step={300} value={horario} onChange={(e) => { setHorario(e.target.value); setError(null); }} className="min-w-0 flex-1" />
         </div>
         {servicios.length > 1 && <Elegir etiqueta="Servicio" value={servicio} onChange={(e) => setServicio(e.target.value)}>{servicios.map((s) => <option key={s.id} value={s.id}>{mayuscula(s.name)}, {minutos(s.duration_minutes)}, {plata(s.price)}</option>)}</Elegir>}
         <MensajeError>{error}</MensajeError>
-        <Boton type="submit" className="!mt-5 w-full" ocupado={ocupado}>{ocupado ? "Guardando" : "Guardar"}</Boton>
+        <Boton type="submit" className="!mt-6 w-full" ocupado={ocupado}>{ocupado ? "Guardando" : "Guardar"}</Boton>
         {fijo && (preguntar ? (
-          <div className="space-y-3 pt-3"><p className="font-semibold">Se cancelan los turnos que tenía por venir. Los que ya vino quedan en tus números.</p>
+          <div className="space-y-4 pt-4"><p className="font-semibold">Se cancelan los turnos que tenía por venir. Los que ya vino quedan en tus números.</p>
             <Boton v="peligro" className="w-full" ocupado={ocupado} onClick={() => hacer(async () => { await dejarFijo(id, fijo.id, porVenir); cerrar(); avisar(`${fijo.client_name} ya no tiene turno fijo.`); }, setError)}>Sí, ya no viene más</Boton></div>
         ) : <Boton v="gris" className="w-full text-mal" onClick={() => setPreguntar(true)}>Ya no viene más</Boton>)}
       </form>

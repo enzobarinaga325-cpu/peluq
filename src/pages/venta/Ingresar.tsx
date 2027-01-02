@@ -36,23 +36,23 @@ export function Ingresar() {
   }
   return (
     <main className="lg:grid lg:min-h-dvh lg:grid-cols-2">
-      <div className="relative flex min-h-[46svh] flex-col px-6 pt-5 max-[350px]:px-4 lg:sticky lg:top-0 lg:h-dvh lg:p-10">
+      <div className="relative flex min-h-[46svh] flex-col px-6 pt-6 max-[350px]:px-4 lg:sticky lg:top-0 lg:h-dvh lg:p-10">
         <Portada fundido="64%" /><span className="absolute inset-y-0 right-0 w-44 bg-linear-to-r from-transparent to-fondo max-lg:hidden" />
         <Link to="/peluqueros" className="relative inline-flex min-h-12 items-center self-start"><Marca className="lg:text-[2.6rem]" /></Link>
         <h1 className="titulo relative mt-auto animate-aparecer pt-32 text-[min(4.8rem,19vw)] leading-[0.9] lg:text-[min(8rem,9vw)]">Entrá a <br />tu panel</h1>
       </div>
-      <div className="mx-auto w-full max-w-[30rem] animate-aparecer px-6 pb-12 pt-7 [animation-delay:0.1s] max-[350px]:px-4 lg:self-center">
-        <form onSubmit={entrar} noValidate className="space-y-2.5">
+      <div className="mx-auto w-full max-w-[30rem] animate-aparecer px-6 pb-12 pt-8 [animation-delay:0.1s] max-[350px]:px-4 lg:self-center">
+        <form onSubmit={entrar} noValidate className="space-y-2">
           <Campo etiqueta="Mail" type="email" name="email" inputMode="email" autoComplete="username" autoCapitalize="none" value={mail} onChange={(e) => { setMail(e.target.value); setError(null); }} />
           <Campo etiqueta="Contraseña" type={ver ? "text" : "password"} name="password" autoComplete="current-password" autoCapitalize="none" value={clave} onChange={(e) => { setClave(e.target.value); setError(null); }} despues={<button type="button" onClick={() => setVer(!ver)} className={cx(ENLACE, "min-h-11 px-1")}>{ver ? "Ocultar" : "Ver"}</button>} />
           <MensajeError>{error}</MensajeError>
           <Boton type="submit" className="!mt-4 w-full" ocupado={entrando}>{entrando ? "Entrando" : "Entrar"}</Boton>
         </form>
-        {privado && <p className="mt-6 rounded-canto bg-panel p-5 font-semibold text-ojo">Parece que estás en una pestaña privada: al cerrarla te va a pedir la contraseña otra vez. Abrí esta página en una pestaña común.</p>}
+        {privado && <p className="mt-6 rounded-canto bg-panel p-4 font-semibold text-ojo">Parece que estás en una pestaña privada: al cerrarla te va a pedir la contraseña otra vez. Abrí esta página en una pestaña común.</p>}
         <div className="mt-6">
           <button type="button" onClick={() => setOlvido(!olvido)} aria-expanded={olvido} className={cx(ENLACE, "min-h-12")}>Me olvidé la contraseña</button>
           {olvido && <Olvido />}
-          <p className="flex flex-wrap items-center gap-x-2.5 text-suave">¿Todavía no tenés tu página? <Link to="/registro" className={cx(ENLACE, "inline-flex min-h-12 items-center text-tinta")}>Creala gratis</Link></p>
+          <p className="flex flex-wrap items-center gap-x-2 text-suave">¿Todavía no tenés tu página? <Link to="/registro" className={cx(ENLACE, "inline-flex min-h-12 items-center text-tinta")}>Creala gratis</Link></p>
         </div>
       </div>
     </main>

@@ -61,23 +61,23 @@ function Buscar({ barbero }: { barbero: Barbero }) {
   return (
     <>
     <div className="franjas h-2.5" aria-hidden="true" />
-    <main className="mx-auto max-w-[30rem] px-6 pb-12 pt-3 max-[350px]:px-4">
-      <Link to={`/${barbero.slug}`} className="-ml-1.5 inline-flex min-h-12 items-center gap-1.5 pr-3 font-semibold text-suave hover:text-tinta"><ChevronLeft className="size-6" aria-hidden="true" /> {barbero.name}</Link>
+    <main className="mx-auto max-w-[30rem] px-6 pb-12 pt-4 max-[350px]:px-4">
+      <Link to={`/${barbero.slug}`} className="-ml-2 inline-flex min-h-12 items-center gap-2 pr-4 font-semibold text-suave hover:text-tinta"><ChevronLeft className="size-6" aria-hidden="true" /> {barbero.name}</Link>
       <h1 className="titulo mt-4 text-[calc(clamp(3.4rem,18vw,4.6rem)*var(--talle))]">Mis turnos</h1>
-      <form onSubmit={enviar} noValidate className="mt-6 space-y-2.5">
+      <form onSubmit={enviar} noValidate className="mt-6 space-y-2">
         <Campo etiqueta="El celular con el que reservaste" type="tel" inputMode="tel" autoComplete="tel" maxLength={25} value={tel} error={error} onChange={(e) => { setTel(e.target.value); setError(null); }} />
         <Boton type="submit" v={lista?.length ? "gris" : "lleno"} ocupado={buscando && !lista} className="w-full">Buscar</Boton>
       </form>
 
       <div aria-live="polite" className="mt-8 space-y-6">
-        {aviso && <p className="blanca rounded-canto px-5 py-4 text-lg font-semibold">{aviso}</p>}
-        {lista?.length === 0 && !aviso && <p className="rounded-canto bg-panel p-5 text-lg">No hay turnos próximos con ese número.</p>}
-        {!!lista?.length && <div className="space-y-2.5">{lista.map((t) => (
-          <div key={t.id} className="rounded-canto bg-panel p-4.5">
+        {aviso && <p className="blanca rounded-canto px-4 py-4 text-lg font-semibold">{aviso}</p>}
+        {lista?.length === 0 && !aviso && <p className="rounded-canto bg-panel p-4 text-lg">No hay turnos próximos con ese número.</p>}
+        {!!lista?.length && <div className="space-y-2">{lista.map((t) => (
+          <div key={t.id} className="rounded-canto bg-panel p-4">
             <p className="titulo text-[calc(2.1rem*var(--talle))]">{mayuscula(nombreDia(t.date, hoy))}, {hora(t.start_time)}</p>
-            <p className="mt-1.5 text-suave">{mayuscula(t.service_name)}{t.is_fixed && ". Es tu turno fijo de todas las semanas"}</p>
+            <p className="mt-2 text-suave">{mayuscula(t.service_name)}{t.is_fixed && ". Es tu turno fijo de todas las semanas"}</p>
             {preguntar === t.id ? (
-              <div className="mt-4 space-y-3.5">
+              <div className="mt-4 space-y-4">
                 <p>{t.is_fixed ? "Se cancela solo este día. Los de las otras semanas siguen." : "¿Lo cancelamos? El horario le queda libre a otro."}</p>
                 <div className="grid grid-cols-2 gap-2">
                   <Boton v="peligro" chico ocupado={cancelando} onClick={() => cancelar(t)}>Sí, cancelar</Boton>

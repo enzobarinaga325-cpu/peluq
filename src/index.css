@@ -29,8 +29,8 @@
   --franja: #e5202b;
   --boton: var(--tinta);
   --en-boton: var(--fondo);
-  --canto: 14px;
-  --esquina: 12px;
+  --canto: 16px; /* tarjetas y ventanas */
+  --esquina: 8px; /* lo que va adentro: 16 menos los 8 de aire */
   --talle: 1; /* cuánto se achica un título cuando la letra es más ancha */
 }
 
@@ -55,7 +55,7 @@
   --font-sans: "Zenka", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --radius-canto: var(--canto);
   --radius-campo: var(--esquina);
-  --radius-hoja: 26px;
+  --radius-hoja: 16px;
   --animate-subir: subir 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-bajar: bajar 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-aparecer: aparecer 0.5s ease-out backwards;
@@ -108,6 +108,8 @@
   /* En Android el relojito crece con la letra y tapaba la hora en los teléfonos angostos. */
   input[type="time"]::-webkit-calendar-picker-indicator { font-size: 1.3rem; margin-left: 0.25rem; padding: 0; }
   .boton > svg { flex-shrink: 0; }
+  /* Todos los íconos, del mismo grosor. */
+  .lucide { stroke-width: 2; }
 
   .rayado { background-image: repeating-linear-gradient(115deg, transparent 0 9px, var(--linea) 9px 10px); }
   /* Mientras guarda, al botón le corren las franjas por atrás. */

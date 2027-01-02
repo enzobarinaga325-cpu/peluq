@@ -39,13 +39,13 @@ export function Numeros() {
         <button type="button" aria-label="Mes siguiente" disabled={clave >= este} onClick={() => setClave(mesVecino(clave, 1))} className={cx(CUADRADO, "bg-panel")}><ChevronRight aria-hidden="true" /></button>
       </Tope>
       {!r ? (isError ? <Falla titulo="No hay conexión" probar={() => refetch()} /> : <Cargando />) : !r.hay ? <Cuerpo><p className="max-w-lg py-4 text-lg text-suave">Cuando tengas tus primeros turnos, acá vas a ver cuánto hiciste cada mes.</p></Cuerpo> : (
-        <Cuerpo className="space-y-11 lg:grid lg:grid-cols-2 lg:gap-x-16 lg:gap-y-12 lg:space-y-0">
+        <Cuerpo className="space-y-12 lg:grid lg:grid-cols-2 lg:gap-x-16 lg:gap-y-12 lg:space-y-0">
           <section aria-label="Resumen del mes">
             <p className="text-suave">{clave === este ? "Hiciste hasta hoy" : "Hiciste"}</p>
-            <Nombre como="p" texto={plata(r.actual.plata)} tope={104} className="mb-3 mt-2.5" />
+            <Nombre como="p" texto={plata(r.actual.plata)} tope={104} className="mb-4 mt-2" />
             <p className="text-lg font-bold">con {cuantos(r.actual.turnos, "turno", "turnos")}</p>
             <Comparacion actual={r.actual.plata} previo={r.comparado} nombre={nombreMes(r.previo.clave, hoy)} enCurso={clave === este} />
-            {r.actual.quedan > 0 && <p className="mt-5 rounded-[18px] bg-panel p-5 leading-snug">Te quedan <b className="font-bold">{cuantos(r.actual.quedan, "turno anotado", "turnos anotados")}</b> este mes: {plata(r.actual.plataQueda)} más.</p>}
+            {r.actual.quedan > 0 && <p className="mt-6 rounded-canto bg-panel p-4 leading-snug">Te quedan <b className="font-bold">{cuantos(r.actual.quedan, "turno anotado", "turnos anotados")}</b> este mes: {plata(r.actual.plataQueda)} más.</p>}
           </section>
           <PorDia m={r.actual} hoy={hoy} />
           <section aria-label="Clientes del mes">
@@ -78,8 +78,8 @@ function PorDia({ m, hoy }: { m: Mes; hoy: string }) {
   return (
     <section aria-labelledby="pordia">
       <h2 id="pordia" className={SUBTITULO}>Día por día</h2>
-      <p aria-live="polite" className="mt-1.5 text-suave">{d ? <><b className="font-bold text-tinta">{dia(d.fecha)}</b>: {d.turnos ? `${plata(d.plata)}, ${cuantos(d.turnos, "turno", "turnos")}` : "sin turnos"}</> : <><span aria-hidden="true" className="mr-2 inline-block size-3 rounded-[3px] bg-franja" />Tu mejor día, el {DIAS[diaSemana(mejor.fecha)]} {numeroDia(mejor.fecha)}: {plata(mejor.plata)}</>}</p>
-      <div role="img" aria-label={`Lo que hiciste cada día. El mejor, ${dia(mejor.fecha)} con ${plata(mejor.plata)}.`} onPointerLeave={(e) => { if (e.pointerType === "mouse") setCual(null); }} className="mt-5 flex h-44 items-stretch border-b border-borde">
+      <p aria-live="polite" className="mt-2 text-suave">{d ? <><b className="font-bold text-tinta">{dia(d.fecha)}</b>: {d.turnos ? `${plata(d.plata)}, ${cuantos(d.turnos, "turno", "turnos")}` : "sin turnos"}</> : <><span aria-hidden="true" className="mr-2 inline-block size-3 rounded-[3px] bg-franja" />Tu mejor día, el {DIAS[diaSemana(mejor.fecha)]} {numeroDia(mejor.fecha)}: {plata(mejor.plata)}</>}</p>
+      <div role="img" aria-label={`Lo que hiciste cada día. El mejor, ${dia(mejor.fecha)} con ${plata(mejor.plata)}.`} onPointerLeave={(e) => { if (e.pointerType === "mouse") setCual(null); }} className="mt-6 flex h-44 items-stretch border-b border-borde">
         {m.dias.map((x, i) => (
           <button key={x.fecha} type="button" tabIndex={-1} aria-hidden="true" onPointerEnter={() => setCual(i)} onClick={() => setCual(i)} className="flex min-w-0 flex-1 cursor-default items-end px-px">
             {x.plata > 0 && <span className={cx("w-full rounded-t-[4px] transition-opacity", x === mejor ? "bg-franja" : "bg-tinta", cual !== null && cual !== i && "opacity-35")} style={{ height: `${Math.max(3, (x.plata / tope) * 100)}%` }} />}
@@ -88,7 +88,7 @@ function PorDia({ m, hoy }: { m: Mes; hoy: string }) {
       </div>
       <div aria-hidden="true" className="flex pt-2 text-[13px] text-suave">{m.dias.map((x, i) => <span key={x.fecha} className={cx("min-w-0 flex-1 overflow-visible whitespace-nowrap text-center", x.fecha === hoy && "font-bold text-tinta")}>{i % 7 === 0 ? <span className="-mx-2">{i + 1}</span> : ""}</span>)}</div>
       <details className="mt-2"><summary className={cx(ENLACE, "inline-flex min-h-12 list-none items-center [&::-webkit-details-marker]:hidden")}>Ver en una lista</summary>
-        <table className="w-full text-left"><thead className="text-[15px] text-suave"><tr><th className="py-1 font-medium">Día</th><th className="font-medium">Turnos</th><th className="text-right font-medium">Total</th></tr></thead><tbody>{m.dias.filter((x) => x.turnos).map((x) => <tr key={x.fecha} className="border-t border-linea"><td className="py-2.5">{dia(x.fecha)}</td><td>{x.turnos}</td><td className="text-right font-bold">{plata(x.plata)}</td></tr>)}</tbody></table></details>
+        <table className="w-full text-left"><thead className="text-[15px] text-suave"><tr><th className="py-1 font-medium">Día</th><th className="font-medium">Turnos</th><th className="text-right font-medium">Total</th></tr></thead><tbody>{m.dias.filter((x) => x.turnos).map((x) => <tr key={x.fecha} className="border-t border-linea"><td className="py-2">{dia(x.fecha)}</td><td>{x.turnos}</td><td className="text-right font-bold">{plata(x.plata)}</td></tr>)}</tbody></table></details>
     </section>
   );
 }
@@ -96,7 +96,7 @@ function PorDia({ m, hoy }: { m: Mes; hoy: string }) {
 const barras = (lista: { texto: string; valor: number; muestra: string }[]) => {
   const tope = Math.max(...lista.map((x) => x.valor), 0.01);
   return (
-    <ul className="mt-3 space-y-2">
+    <ul className="mt-4 space-y-2">
       {lista.map((x) => <li key={x.texto} className="grid grid-cols-[5.6rem_minmax(0,1fr)_2.4rem] items-center gap-2"><span>{x.texto}</span><span className="h-5" aria-hidden="true">{x.valor > 0 && <span className={cx("block h-full rounded-r-[4px]", x.valor === tope ? "bg-franja" : "bg-tinta")} style={{ width: `${(x.valor / tope) * 100}%` }} />}</span><span className="text-right font-bold">{x.muestra}</span></li>)}
     </ul>
   );
@@ -109,7 +109,7 @@ function Costumbres({ promedio, porHora }: { promedio: number[]; porHora: number
   return (
     <section aria-labelledby="costumbres">
       <h2 id="costumbres" className={SUBTITULO}>Cuándo viene más gente</h2>
-      <p className="mt-1.5 text-suave">En los últimos tres meses, sobre todo los {DIAS_PLURAL[pico]} y cerca de las {hora(mejorHora.h * 60)}.</p>
+      <p className="mt-2 text-suave">En los últimos tres meses, sobre todo los {DIAS_PLURAL[pico]} y cerca de las {hora(mejorHora.h * 60)}.</p>
       <div className="mt-6 grid gap-8">
         <div><h3 className="text-[15px] text-suave">Turnos por día, en promedio</h3>{barras(dias.map((d) => ({ texto: mayuscula(DIAS[d]), valor: promedio[d], muestra: promedio[d].toFixed(1).replace(".", ",").replace(",0", "") })))}</div>
         <div><h3 className="text-[15px] text-suave">Turnos según la hora</h3>{barras(horas.map((x) => ({ texto: hora(x.h * 60), valor: x.n, muestra: String(x.n) })))}</div>

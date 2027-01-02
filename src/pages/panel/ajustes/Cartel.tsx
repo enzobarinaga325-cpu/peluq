@@ -29,13 +29,13 @@ export function Cartel() {
       <Encabezado titulo="Cartel con tu QR" volver="/panel/ajustes" />
       <Cuerpo ancho="max-w-3xl">
         {!cartel ? <Cargando texto="Armando el cartel" /> : (
-          <div className="grid gap-7 sm:grid-cols-2 sm:gap-10">
+          <div className="grid gap-8 sm:grid-cols-2 sm:gap-10">
             <img src={cartel.url} alt={`Cartel de ${barbero.name} con el código para sacar turno`} width={1240} height={1754} className="imprimible mx-auto w-full max-w-76 rounded-canto outline outline-linea sm:max-w-none" />
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               <p className="pb-1 leading-snug">Pegalo en el espejo o en la puerta. El que lo mira con la cámara entra directo a sacar turno.</p>
               <Opciones etiqueta="Color del cartel" valor={color} cambiar={setColor} lista={[["negro", "Negro, como tu página"], ["blanco", "Blanco, gasta menos tinta"]]} />
-              <Boton className="w-full" onClick={() => cartel && mandarArchivo(cartel.archivo)}>{celular ? <><Share2 className="size-5.5" aria-hidden="true" /> Compartir la imagen</> : <><Download className="size-5.5" aria-hidden="true" /> Bajar la imagen</>}</Boton>
-              <Boton v="gris" className="w-full" onClick={() => window.print()}><Printer className="size-5.5" aria-hidden="true" /> Imprimir</Boton>
+              <Boton className="w-full" onClick={() => cartel && mandarArchivo(cartel.archivo)}>{celular ? <><Share2 className="size-6" aria-hidden="true" /> Compartir la imagen</> : <><Download className="size-6" aria-hidden="true" /> Bajar la imagen</>}</Boton>
+              <Boton v="gris" className="w-full" onClick={() => window.print()}><Printer className="size-6" aria-hidden="true" /> Imprimir</Boton>
             </div>
           </div>
         )}

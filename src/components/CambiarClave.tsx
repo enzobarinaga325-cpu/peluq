@@ -19,9 +19,9 @@ export function CambiarClave() {
   }
   if (!abierto) return <Boton v="gris" onClick={() => setAbierto(true)}>Cambiar la contraseña</Boton>;
   return (
-    <form onSubmit={guardar} noValidate className="space-y-3">
+    <form onSubmit={guardar} noValidate className="space-y-4">
       <Campo etiqueta="Contraseña nueva" type="text" name="new-password" autoComplete="new-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} ayuda="Anotala en algún lado. 8 letras o números, o más." error={error} value={clave} onChange={(e) => { setClave(e.target.value); setError(null); }} />
-      <div className="grid grid-cols-2 gap-2.5"><Boton v="gris" onClick={() => { setAbierto(false); setClave(""); setError(null); }}>Volver</Boton><Boton type="submit" ocupado={ocupado}>{ocupado ? "Guardando" : "Guardar"}</Boton></div>
+      <div className="grid grid-cols-2 gap-2"><Boton v="gris" onClick={() => { setAbierto(false); setClave(""); setError(null); }}>Volver</Boton><Boton type="submit" ocupado={ocupado}>{ocupado ? "Guardando" : "Guardar"}</Boton></div>
     </form>
   );
 }

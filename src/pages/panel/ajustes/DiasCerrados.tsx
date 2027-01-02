@@ -23,7 +23,7 @@ export function SugerirCierre({ dias }: { dias: number[] }) {
   if (!dias.length) return null;
   const nombres = enumerar(dias.map((d) => `los ${DIAS_PLURAL[d]}`));
   return (
-    <section className="blanca mb-5 rounded-[18px] p-5">
+    <section className="blanca mb-6 rounded-canto p-4">
       <p className="leading-snug">Venís cerrando {nombres} a mano. Si los dejás cerrados siempre, no tenés que acordarte más.</p>
       <Boton chico className="mt-4" ocupado={ocupado} onClick={() => hacer(async () => { await dato(supabase.from("schedules").update({ active: false }).eq("employee_id", id).in("day_of_week", dias)); await refrescarBase(id); avisar(`${mayuscula(nombres)} quedan cerrados. Lo cambiás cuando quieras en Horarios.`); })}>Cerrar siempre {nombres}</Boton>
     </section>
@@ -51,14 +51,14 @@ export function DiasCerrados() {
       <Encabezado titulo="Días cerrados" volver="/panel/ajustes" />
       <Cuerpo ancho="max-w-2xl">
         <SugerirCierre dias={siempre} />
-        <Boton v={siempre.length ? "gris" : "lleno"} className="w-full" onClick={() => abrir({ tipo: "cerrar", fecha: hoy, varios: true })}><CalendarX2 className="size-5.5" aria-hidden="true" /> Cerrar días o vacaciones</Boton>
+        <Boton v={siempre.length ? "gris" : "lleno"} className="w-full" onClick={() => abrir({ tipo: "cerrar", fecha: hoy, varios: true })}><CalendarX2 className="size-6" aria-hidden="true" /> Cerrar días o vacaciones</Boton>
         {grupos.length > 0 ? (
-          <ul className="lista mt-5">{grupos.map((g) => <li key={g.de} className="flex min-h-18 items-center gap-3 py-2"><span className="flex-1 font-semibold leading-snug">{mayuscula(rango(g.de, g.a))}</span><button type="button" disabled={ocupado} onClick={() => reabrir(g)} className={cx(ENLACE, "min-h-12 shrink-0 disabled:opacity-40")}>Abrir</button></li>)}</ul>
+          <ul className="lista mt-6">{grupos.map((g) => <li key={g.de} className="flex min-h-18 items-center gap-4 py-2"><span className="flex-1 font-semibold leading-snug">{mayuscula(rango(g.de, g.a))}</span><button type="button" disabled={ocupado} onClick={() => reabrir(g)} className={cx(ENLACE, "min-h-12 shrink-0 disabled:opacity-40")}>Abrir</button></li>)}</ul>
         ) : <p className="mt-6 text-suave">No tenés días cerrados por delante.</p>}
         {especiales.length > 0 && (
           <>
             <h2 className="titulo mb-1 mt-10 text-[2.1rem]">Con otro horario</h2>
-            <ul className="lista">{especiales.map((e) => <li key={e.id}><button type="button" onClick={() => abrir({ tipo: "horario", fecha: e.date })} className="flex min-h-18 w-full items-center gap-3 py-2 text-left"><span className="flex-1 font-semibold leading-snug">{mayuscula(fechaLarga(e.date))}</span><span className="shrink-0 text-suave">{hora(aMin(e.start_time!))} a {hora(aMin(e.end_time!))}</span></button></li>)}</ul>
+            <ul className="lista">{especiales.map((e) => <li key={e.id}><button type="button" onClick={() => abrir({ tipo: "horario", fecha: e.date })} className="flex min-h-18 w-full items-center gap-4 py-2 text-left"><span className="flex-1 font-semibold leading-snug">{mayuscula(fechaLarga(e.date))}</span><span className="shrink-0 text-suave">{hora(aMin(e.start_time!))} a {hora(aMin(e.end_time!))}</span></button></li>)}</ul>
           </>
         )}
       </Cuerpo>

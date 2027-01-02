@@ -98,30 +98,30 @@ function Lista({ mail }: { mail: string }) {
   const fila = data.filas.find((f) => f.b.id === abierto) ?? null, suscriptos = data.filas.flatMap((f) => (f.estado?.como === "suscripto" ? [Number(f.estado.cobro!.amount)] : []));
   return (
     <div className="mx-auto max-w-3xl px-6 pb-16 max-[350px]:px-4 lg:px-8">
-      <header className="flex items-center justify-between pt-5"><Marca /><button type="button" onClick={salir} className="-mr-3 inline-flex min-h-12 items-center gap-2.5 px-3 font-semibold underline-offset-[6px] hover:underline"><LogOut className="size-5.5" aria-hidden="true" /> Salir</button></header>
+      <header className="flex items-center justify-between pt-6"><Marca /><button type="button" onClick={salir} className="-mr-3 inline-flex min-h-12 items-center gap-2 px-4 font-semibold underline-offset-[6px] hover:underline"><LogOut className="size-6" aria-hidden="true" /> Salir</button></header>
       <main>
-        <div className="mt-9 flex flex-wrap items-end justify-between gap-5">
+        <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0"><h1 className="titulo text-[min(3.25rem,13.3vw)] lg:text-[4rem]">Tus peluqueros</h1><p className="mt-2 text-suave [overflow-wrap:anywhere]">{suscriptos.length ? `${cuantos(suscriptos.length, "paga", "pagan")}, ${plata(suscriptos.reduce((a, n) => a + n, 0))} por mes` : mail}</p></div>
-          {data.conPlanes && <Boton className="w-full sm:w-auto" onClick={() => setNuevo(true)}><Plus className="size-6" strokeWidth={2.6} aria-hidden="true" /> Agregar uno</Boton>}
+          {data.conPlanes && <Boton className="w-full sm:w-auto" onClick={() => setNuevo(true)}><Plus className="size-6" aria-hidden="true" /> Agregar uno</Boton>}
         </div>
-        {!data.conPlanes && <p className="mt-6 rounded-canto bg-panel p-5 font-semibold text-ojo">Falta correr la mejora de la base (supabase_zenka.sql). Hasta entonces no se ven los planes ni se pueden agregar peluqueros.</p>}
-        {problema && <a href="#mercado-pago" className="mt-6 block rounded-canto bg-ojo p-5 font-semibold text-fondo">{problema}</a>}
+        {!data.conPlanes && <p className="mt-6 rounded-canto bg-panel p-4 font-semibold text-ojo">Falta correr la mejora de la base (supabase_zenka.sql). Hasta entonces no se ven los planes ni se pueden agregar peluqueros.</p>}
+        {problema && <a href="#mercado-pago" className="mt-6 block rounded-canto bg-ojo p-4 font-semibold text-fondo">{problema}</a>}
         {data.filas.length > 8 && <Campo className="mt-6" etiqueta="Buscar" type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} />}
         {data.conPlanes && data.filas.length > 1 && (
           <div role="group" aria-label="Mostrar" className="-mx-6 mt-6 flex gap-2 overflow-x-auto px-6 [scrollbar-width:none] max-[350px]:-mx-4 max-[350px]:px-4">
-            {FILTROS.filter(([k]) => k === "todos" || cuantosHay[k]).map(([k, texto]) => <button key={k} type="button" aria-pressed={k === filtro} onClick={() => setFiltro(k)} className={cx("min-h-12 shrink-0 rounded-campo px-4.5 font-semibold transition-colors", k === filtro ? "bg-tinta text-fondo" : "bg-panel hover:bg-realce")}>{texto} <span>{k === "todos" ? data.filas.length : cuantosHay[k]}</span></button>)}
+            {FILTROS.filter(([k]) => k === "todos" || cuantosHay[k]).map(([k, texto]) => <button key={k} type="button" aria-pressed={k === filtro} onClick={() => setFiltro(k)} className={cx("min-h-12 shrink-0 rounded-campo px-4 font-semibold transition-colors", k === filtro ? "bg-tinta text-fondo" : "bg-panel hover:bg-realce")}>{texto} <span>{k === "todos" ? data.filas.length : cuantosHay[k]}</span></button>)}
           </div>
         )}
-        <ul className="lista mt-3">
+        <ul className="lista mt-4">
           {filas.map((f) => {
             const entro = f.uso?.entro ? haceCuanto(fechaDe(f.uso.entro), hoy) : null;
             return (
-              <li key={f.b.id}><button type="button" onClick={() => setAbierto(f.b.id)} className="group flex w-full items-center gap-4 py-4.5 text-left">
+              <li key={f.b.id}><button type="button" onClick={() => setAbierto(f.b.id)} className="group flex w-full items-center gap-4 py-4 text-left">
                 <Avatar nombre={f.b.name} url={f.b.logo_url} className="size-14" />
                 <span className="min-w-0 flex-1 leading-snug"><span className="titulo mb-1 block text-[1.6rem] [overflow-wrap:anywhere]">{f.b.name}</span>
                   {f.estado && <span className={cx("block font-semibold", COLOR[GRUPO[f.estado.como]])}>{textoDe(f.estado, f.plan!, hoy)}</span>}
                   {f.uso && <span className="block text-[15px] text-suave">{f.uso.turnos_30 ? `${cuantos(Number(f.uso.turnos_30), "turno", "turnos")} en 30 días` : "Todavía sin turnos"}{entro ? `. Entró ${entro}` : ". Nunca entró"}</span>}</span>
-                <ChevronRight className="size-5.5 shrink-0 text-suave group-hover:text-tinta" aria-hidden="true" />
+                <ChevronRight className="size-6 shrink-0 text-suave group-hover:text-tinta" aria-hidden="true" />
               </button></li>
             );
           })}
@@ -129,7 +129,7 @@ function Lista({ mail }: { mail: string }) {
         </ul>
         {data.conCobros && <MercadoPago listo={() => { revisado = 0; refrescar(); }} />}
         {data.config && <Contacto key={JSON.stringify(data.config)} config={data.config} />}
-        <section className="mt-14"><h2 className="titulo text-[2.1rem]">Para conseguir más</h2><p className="mt-1.5 text-suave">Este es el link donde un peluquero ve cómo funciona y se arma su página solo.</p><Enlace url={`${location.origin}/peluqueros`} titulo={`${MARCA}: turnos para peluquerías`} /></section>
+        <section className="mt-14"><h2 className="titulo text-[2.1rem]">Para conseguir más</h2><p className="mt-2 text-suave">Este es el link donde un peluquero ve cómo funciona y se arma su página solo.</p><Enlace url={`${location.origin}/peluqueros`} titulo={`${MARCA}: turnos para peluquerías`} /></section>
         <section className="mt-14 grid gap-4"><h2 className="titulo text-[2.1rem]">Tu cuenta</h2><CambiarClave /></section>
       </main>
       <Hoja abierta={!!fila} cerrar={() => setAbierto(null)} titulo={fila?.b.name ?? ""}>{fila && <Uno key={fila.b.id} f={fila} hoy={hoy} />}</Hoja>
@@ -140,7 +140,7 @@ function Lista({ mail }: { mail: string }) {
 }
 
 function Enlace({ url, titulo }: { url: string; titulo: string }) {
-  return <button type="button" onClick={async () => { if ((await mandarLink(url, titulo)) === "copiado") avisar("Link copiado."); }} className="mt-4 flex min-h-16 w-full items-center gap-3 rounded-canto bg-campo px-4.5 text-left font-semibold transition-colors hover:bg-realce"><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{url.replace(/^https?:\/\//, "")}</span><Share2 className="size-6 shrink-0" aria-hidden="true" /></button>;
+  return <button type="button" onClick={async () => { if ((await mandarLink(url, titulo)) === "copiado") avisar("Link copiado."); }} className="mt-4 flex min-h-16 w-full items-center gap-4 rounded-canto bg-campo px-4 text-left font-semibold transition-colors hover:bg-realce"><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{url.replace(/^https?:\/\//, "")}</span><Share2 className="size-6 shrink-0" aria-hidden="true" /></button>;
 }
 
 const RENGLON = "flex min-h-15 w-full items-center gap-4 text-left font-semibold underline-offset-4 hover:underline disabled:opacity-45";
@@ -180,10 +180,10 @@ function Uno({ f, hoy }: { f: Fila; hoy: string }) {
         {uso?.mail && <p className="[overflow-wrap:anywhere]">{uso.mail}</p>}
       </div>
       {seguro ? (
-        <div className="space-y-4"><p className="font-semibold [overflow-wrap:anywhere]">{aviso}</p><div className="grid grid-cols-2 gap-2.5"><Boton v="gris" disabled={!!ocupado} onClick={() => setSeguro(null)}>Volver</Boton><Boton v={seguro === "pausar" ? "peligro" : "lleno"} ocupado={!!ocupado} onClick={() => hacer(seguro, listo)}>{boton}</Boton></div></div>
+        <div className="space-y-4"><p className="font-semibold [overflow-wrap:anywhere]">{aviso}</p><div className="grid grid-cols-2 gap-2"><Boton v="gris" disabled={!!ocupado} onClick={() => setSeguro(null)}>Volver</Boton><Boton v={seguro === "pausar" ? "peligro" : "lleno"} ocupado={!!ocupado} onClick={() => hacer(seguro, listo)}>{boton}</Boton></div></div>
       ) : aMano ? <Boton className="w-full" ocupado={!!ocupado} onClick={() => hacer("activar", `La página de ${b.name} ya anda de nuevo.`)}>Activar su página</Boton>
         : estado && como !== "gratis" && !suscripto && (
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid gap-2 sm:grid-cols-2">
             <Boton ocupado={!!ocupado} onClick={() => hacer("pago", `Anotado: ${b.name} pagó un mes más.`)}>Me pagó un mes</Boton>
             <Boton v="gris" ocupado={!!ocupado} onClick={() => hacer("dias", `Le diste 15 días más a ${b.name}.`)}>Darle 15 días más</Boton>
           </div>
@@ -210,12 +210,12 @@ function Uno({ f, hoy }: { f: Fila; hoy: string }) {
 function Entrada({ mail, clave, nombre, tel }: { mail: string; clave: string; nombre: string; tel: string | null }) {
   const texto = `${nombre}, para entrar a tu panel: ${location.origin}/ingresar\nMail: ${mail}\nContraseña: ${clave}\nDespués la cambiás en Ajustes, Mi cuenta.`;
   return (
-    <div className="blanca rounded-[18px] p-5">
+    <div className="blanca rounded-canto p-4">
       <p className="leading-snug text-suave">Contraseña nueva. Pasásela ahora, que no se vuelve a mostrar.</p>
       <p className="mt-2 text-[1.7rem] font-bold tracking-wide">{clave}</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        {tel && <a href={enlaceWhatsapp(tel, texto)} target="_blank" rel="noreferrer" className={estiloBoton("lleno", true)}><MessageCircle className="size-5.5" aria-hidden="true" /> Mandársela</a>}
-        <Boton v="gris" chico onClick={async () => { if (await copiar(texto)) avisar("Copiado."); }}><Copy className="size-5.5" aria-hidden="true" /> Copiar</Boton>
+        {tel && <a href={enlaceWhatsapp(tel, texto)} target="_blank" rel="noreferrer" className={estiloBoton("lleno", true)}><MessageCircle className="size-6" aria-hidden="true" /> Mandársela</a>}
+        <Boton v="gris" chico onClick={async () => { if (await copiar(texto)) avisar("Copiado."); }}><Copy className="size-6" aria-hidden="true" /> Copiar</Boton>
       </div>
     </div>
   );
@@ -236,15 +236,15 @@ function Nuevo() {
     try { const r = await cuentas<{ slug: string }>({ accion: "crear", nombre: d.nombre, telefono: tel ?? "", mail: d.mail, clave, servicio: "Corte", precio: Number(d.precio.replace(/\D/g, "")) || 0, minutos: 45 }); setHecho({ slug: r.slug, clave }); await refrescar(); } catch (x) { setError(mensajeDe(x)); }
     setOcupado(false);
   }
-  if (hecho) return <div className="space-y-5"><p className="text-lg">Listo, {d.nombre.trim()} ya tiene su página y un mes gratis.</p><Enlace url={`${location.origin}/${hecho.slug}`} titulo={d.nombre} /><Entrada mail={d.mail.trim().toLowerCase()} clave={hecho.clave} nombre={d.nombre.trim()} tel={tel} /><p className="text-suave">Que revise en Ajustes sus servicios y horarios: arrancan de martes a sábado, de 9 a 20.</p></div>;
+  if (hecho) return <div className="space-y-6"><p className="text-lg">Listo, {d.nombre.trim()} ya tiene su página y un mes gratis.</p><Enlace url={`${location.origin}/${hecho.slug}`} titulo={d.nombre} /><Entrada mail={d.mail.trim().toLowerCase()} clave={hecho.clave} nombre={d.nombre.trim()} tel={tel} /><p className="text-suave">Que revise en Ajustes sus servicios y horarios: arrancan de martes a sábado, de 9 a 20.</p></div>;
   return (
-    <form onSubmit={crear} noValidate className="space-y-2.5">
+    <form onSubmit={crear} noValidate className="space-y-2">
       <Campo etiqueta="Nombre de la peluquería" autoCapitalize="words" autoComplete="off" maxLength={60} value={d.nombre} onChange={poner("nombre")} />
       <Campo etiqueta="Su WhatsApp" type="tel" inputMode="tel" autoComplete="off" maxLength={25} value={d.telefono} onChange={poner("telefono")} />
       <Campo etiqueta="Su mail" type="email" inputMode="email" autoCapitalize="none" autoComplete="off" value={d.mail} onChange={poner("mail")} />
       <Campo etiqueta="Cuánto cobra el corte" inputMode="numeric" autoComplete="off" placeholder="Si no sabés, dejalo vacío" value={d.precio} onChange={(e) => { const n = e.target.value.replace(/\D/g, "").slice(0, 8); setD({ ...d, precio: n ? `$${Number(n).toLocaleString("es-AR")}` : "" }); }} />
       <MensajeError>{error}</MensajeError>
-      <Boton type="submit" className="!mt-5 w-full" ocupado={ocupado}>{ocupado ? "Creando" : "Crear su página"}</Boton>
+      <Boton type="submit" className="!mt-6 w-full" ocupado={ocupado}>{ocupado ? "Creando" : "Crear su página"}</Boton>
     </form>
   );
 }
@@ -266,13 +266,13 @@ function Contacto({ config }: { config: { key: string; value: string }[] }) {
   return (
     <section className="mt-14">
       <h2 className="titulo text-[2.1rem]">Precio y contacto</h2>
-      <p className="mt-1.5 text-suave">Es lo que ve un peluquero en la página de venta. Lo que dejes vacío no aparece.</p>
-      <form onSubmit={guardar} noValidate className="mt-4 space-y-2.5">
+      <p className="mt-2 text-suave">Es lo que ve un peluquero en la página de venta. Lo que dejes vacío no aparece.</p>
+      <form onSubmit={guardar} noValidate className="mt-4 space-y-2">
         <Campo etiqueta="Precio por mes" inputMode="numeric" autoComplete="off" placeholder="$" value={d.precio_mensual} ayuda={d.precio_mensual !== antes.precio_mensual ? "El precio nuevo es para los que se suscriban de ahora en más. Los que ya pagan siguen con el suyo." : undefined} onChange={(e) => { const n = e.target.value.replace(/\D/g, "").slice(0, 8); setD({ ...d, precio_mensual: n ? `$${Number(n).toLocaleString("es-AR")}` : "" }); }} />
         <Campo etiqueta="WhatsApp" type="tel" inputMode="tel" autoComplete="off" value={d.contacto_whatsapp} onChange={(e) => setD({ ...d, contacto_whatsapp: e.target.value })} />
         <Campo etiqueta="Instagram" autoCapitalize="none" autoComplete="off" placeholder="tu.usuario" value={d.contacto_instagram} onChange={(e) => setD({ ...d, contacto_instagram: e.target.value })} />
         <MensajeError>{error}</MensajeError>
-        <Boton type="submit" className="!mt-5 w-full" disabled={!distinto} ocupado={ocupado}>{ocupado ? "Guardando" : "Guardar"}</Boton>
+        <Boton type="submit" className="!mt-6 w-full" disabled={!distinto} ocupado={ocupado}>{ocupado ? "Guardando" : "Guardar"}</Boton>
       </form>
     </section>
   );

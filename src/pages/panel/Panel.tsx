@@ -47,7 +47,7 @@ function Puerta() {
   return (
     <Falla titulo="Esta cuenta no tiene página">
       <p>Entraste como {sesion.cual === "adentro" && sesion.mail}. Si tenés otra cuenta, salí y entrá con esa.</p>
-      <Boton className="mt-5" onClick={salir}>Salir</Boton>
+      <Boton className="mt-6" onClick={salir}>Salir</Boton>
     </Falla>
   );
 }
@@ -74,7 +74,7 @@ function AvisoDelPago({ base: { plan, cobros, config }, hoy }: { base: Base; hoy
     : !config.cobra ? [] : e.como === "falla" ? ["bg-ojo text-fondo", "No se pudo cobrar tu mes.", "Ver qué hacer"]
     : e.como === "vencido" ? ["bg-ojo text-fondo", `${comoEsta(e)}. Tu página sigue abierta hasta el ${fechaCorta(e.tope!)}.`, "Suscribirme"]
     : (e.como === "prueba" || e.como === "pago") && e.quedan <= 5 ? ["bg-panel", `${comoEsta(e)}.`, "Suscribirme"] : [];
-  return texto ? <Link to={CUENTA} className={cx("block px-6 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] font-semibold max-[350px]:px-4 lg:px-10", color)}>{texto} <span className="underline underline-offset-4">{boton}</span></Link> : null;
+  return texto ? <Link to={CUENTA} className={cx("block px-6 pb-4 pt-[calc(0.75rem+env(safe-area-inset-top))] font-semibold max-[350px]:px-4 lg:px-10", color)}>{texto} <span className="underline underline-offset-4">{boton}</span></Link> : null;
 }
 
 function Casa({ id, soporte }: { id: string; soporte: boolean }) {
@@ -107,25 +107,25 @@ function Casa({ id, soporte }: { id: string; soporte: boolean }) {
   const mirado = pathname === "/panel" ? fechaValida(new URLSearchParams(search).get("dia")) : null;
   const anotar = () => abrir({ tipo: "anotar", fecha: mirado && mirado > hoy ? mirado : hoy });
   const solapa = ([a, texto, Icono]: (typeof SOLAPAS)[number]) => (
-    <NavLink key={a} to={a} end={a === "/panel"} onClick={() => window.scrollTo(0, 0)} className={({ isActive }) => cx("flex min-h-16 flex-col items-center justify-center gap-1 text-[13px] font-semibold max-[350px]:text-[12px] lg:min-h-13 lg:flex-row lg:justify-start lg:gap-3.5 lg:rounded-campo lg:px-4 lg:text-[17px]", isActive ? "text-tinta lg:bg-panel" : "text-[#8d8d8d] hover:text-tinta")}>
+    <NavLink key={a} to={a} end={a === "/panel"} onClick={() => window.scrollTo(0, 0)} className={({ isActive }) => cx("flex min-h-16 flex-col items-center justify-center gap-1 text-[13px] font-semibold max-[350px]:text-[12px] lg:min-h-13 lg:flex-row lg:justify-start lg:gap-4 lg:rounded-campo lg:px-4 lg:text-[17px]", isActive ? "text-tinta lg:bg-panel" : "text-[#8d8d8d] hover:text-tinta")}>
       <Icono className="size-6.5 lg:size-6" aria-hidden="true" />{texto}
     </NavLink>
   );
   return (
     <Contexto value={valor}>
       <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <nav aria-label="Panel" className="fixed inset-x-0 bottom-0 z-30 border-t bg-fondo pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1.5 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-t-0 lg:px-5 lg:py-8">
-          <div className="hidden items-center gap-3.5 px-2 pb-8 lg:flex"><Avatar nombre={barbero.name} url={barbero.logo_url} className="size-14" /><span className="titulo min-w-0 text-[1.6rem] [overflow-wrap:anywhere]">{barbero.name}</span></div>
-          <button type="button" onClick={anotar} className={cx(estiloBoton(), "mb-5 hidden min-h-14 lg:inline-flex")}><Plus className="size-5.5" strokeWidth={2.6} aria-hidden="true" /> Anotar turno</button>
-          <div className="mx-auto grid max-w-lg grid-cols-5 px-2 lg:mx-0 lg:block lg:space-y-1.5 lg:px-0">
+        <nav aria-label="Panel" className="fixed inset-x-0 bottom-0 z-30 border-t bg-fondo pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-2 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-t-0 lg:px-4 lg:py-8">
+          <div className="hidden items-center gap-4 px-2 pb-8 lg:flex"><Avatar nombre={barbero.name} url={barbero.logo_url} className="size-14" /><span className="titulo min-w-0 text-[1.6rem] [overflow-wrap:anywhere]">{barbero.name}</span></div>
+          <button type="button" onClick={anotar} className={cx(estiloBoton(), "mb-6 hidden min-h-14 lg:inline-flex")}><Plus className="size-6" aria-hidden="true" /> Anotar turno</button>
+          <div className="mx-auto grid max-w-lg grid-cols-5 px-2 lg:mx-0 lg:block lg:space-y-2 lg:px-0">
             {SOLAPAS.slice(0, 2).map(solapa)}
-            <button type="button" onClick={anotar} aria-label="Anotar turno" className="mx-auto flex size-15 items-center justify-center rounded-2xl bg-tinta text-fondo transition-[scale] active:scale-95 lg:hidden"><Plus className="size-8" strokeWidth={2.6} aria-hidden="true" /></button>
+            <button type="button" onClick={anotar} aria-label="Anotar turno" className="mx-auto flex size-14 items-center justify-center rounded-canto bg-tinta text-fondo transition-[scale] active:scale-95 lg:hidden"><Plus className="size-8" aria-hidden="true" /></button>
             {SOLAPAS.slice(2).map(solapa)}
           </div>
-          <a href={`/${barbero.slug}`} target="_blank" rel="noreferrer" className="mt-auto hidden min-h-13 items-center gap-3.5 px-4 font-semibold text-[#8d8d8d] hover:text-tinta lg:flex"><ExternalLink className="size-6" aria-hidden="true" /> Ver mi página</a>
+          <a href={`/${barbero.slug}`} target="_blank" rel="noreferrer" className="mt-auto hidden min-h-13 items-center gap-4 px-4 font-semibold text-[#8d8d8d] hover:text-tinta lg:flex"><ExternalLink className="size-6" aria-hidden="true" /> Ver mi página</a>
         </nav>
         <div className="min-w-0 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-14">
-          {soporte && <p className="flex flex-wrap items-center gap-x-4 bg-ojo px-6 py-2.5 text-[15px] font-semibold text-fondo lg:px-10">Estás viendo el panel de {barbero.name}. <Link to="/gestion" onClick={dejarDeMirar} className="underline underline-offset-4">Volver a tu panel</Link></p>}
+          {soporte && <p className="flex flex-wrap items-center gap-x-4 bg-ojo px-6 py-2 text-[15px] font-semibold text-fondo lg:px-10">Estás viendo el panel de {barbero.name}. <Link to="/gestion" onClick={dejarDeMirar} className="underline underline-offset-4">Volver a tu panel</Link></p>}
           {!soporte && pathname !== CUENTA && <AvisoDelPago base={base} hoy={hoy} />}
           <Routes>
             <Route index element={<Agenda />} />

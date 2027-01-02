@@ -19,10 +19,10 @@ export function Cuenta() {
   return (
     <>
       <Encabezado titulo="Mi cuenta" detalle={!soporte && sesion.cual === "adentro" ? sesion.mail : undefined} volver="/panel/ajustes" />
-      <Cuerpo ancho="max-w-3xl" className="grid gap-11">
+      <Cuerpo ancho="max-w-3xl" className="grid gap-12">
         {plan && <MiPlan plan={plan} />}
         <MiCopia />
-        {!soporte && <><PantallaDeInicio /><div className="grid gap-2.5 sm:max-w-md"><CambiarClave /><Boton v="gris" onClick={salir}><LogOut className="size-5.5" aria-hidden="true" /> Salir de mi cuenta</Boton></div></>}
+        {!soporte && <><PantallaDeInicio /><div className="grid gap-2 sm:max-w-md"><CambiarClave /><Boton v="gris" onClick={salir}><LogOut className="size-6" aria-hidden="true" /> Salir de mi cuenta</Boton></div></>}
       </Cuerpo>
     </>
   );
@@ -36,8 +36,8 @@ function MiCopia() {
   return (
     <section>
       <h2 className="titulo text-[2.1rem]">Tus turnos, a salvo</h2>
-      <p className="mt-1.5 text-suave">{turnos ? `Tenés ${cuantos(turnos.length, "turno guardado", "turnos guardados")}. No` : "Tus turnos no"} se borran nunca, tampoco los que se cancelan. Si querés, llevate una copia en una planilla.</p>
-      <Boton v="gris" className="mt-4 w-full sm:max-w-md" disabled={!archivo} onClick={() => archivo && mandarArchivo(archivo)}><FileSpreadsheet className="size-5.5" aria-hidden="true" /> {turnos ? "Guardar una copia" : isError ? "Sin conexión" : "Buscando tus turnos"}</Boton>
+      <p className="mt-2 text-suave">{turnos ? `Tenés ${cuantos(turnos.length, "turno guardado", "turnos guardados")}. No` : "Tus turnos no"} se borran nunca, tampoco los que se cancelan. Si querés, llevate una copia en una planilla.</p>
+      <Boton v="gris" className="mt-4 w-full sm:max-w-md" disabled={!archivo} onClick={() => archivo && mandarArchivo(archivo)}><FileSpreadsheet className="size-6" aria-hidden="true" /> {turnos ? "Guardar una copia" : isError ? "Sin conexión" : "Buscando tus turnos"}</Boton>
     </section>
   );
 }
@@ -49,10 +49,10 @@ function PantallaDeInicio() {
   return (
     <section>
       <h2 className="titulo text-[2.1rem]">Tenela como una app</h2>
-      <p className="mt-1.5 text-suave">Queda en la pantalla de inicio y entrás sin escribir la contraseña cada vez.</p>
-      <ol className="mt-4 space-y-2.5 font-semibold">
+      <p className="mt-2 text-suave">Queda en la pantalla de inicio y entrás sin escribir la contraseña cada vez.</p>
+      <ol className="mt-4 space-y-2 font-semibold">
         <li>1. {iphone ? "En Safari, tocá Compartir (el cuadrado con la flecha para arriba)." : "En Chrome, tocá los tres puntitos de arriba."}</li>
-        <li>2. Elegí <SquarePlus className="mx-0.5 inline size-5.5 text-tinta" aria-hidden="true" /> {iphone ? "Agregar a inicio." : "Agregar a la pantalla principal."}</li>
+        <li>2. Elegí <SquarePlus className="mx-1 inline size-6 text-tinta" aria-hidden="true" /> {iphone ? "Agregar a inicio." : "Agregar a la pantalla principal."}</li>
         <li>3. Entrá una vez desde ahí y listo.</li>
       </ol>
     </section>

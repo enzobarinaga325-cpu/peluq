@@ -82,7 +82,7 @@ function Reserva({ datos, actualizar, muestra }: { datos: DatosPagina; actualiza
           <TurnoPropio datos={datos} reloj={reloj} />
           <main>
             {barbero.paused || !servicios.length ? (
-              <p className="rounded-canto bg-panel p-5 text-lg">{barbero.paused ? `Por ahora ${barbero.name} no está tomando turnos por acá.` : `${barbero.name} todavía no cargó sus servicios.`}{barbero.phone && " Escribile por WhatsApp para coordinar."}</p>
+              <p className="rounded-canto bg-panel p-4 text-lg">{barbero.paused ? `Por ahora ${barbero.name} no está tomando turnos por acá.` : `${barbero.name} todavía no cargó sus servicios.`}{barbero.phone && " Escribile por WhatsApp para coordinar."}</p>
             ) : (
               <Formulario datos={datos} reloj={reloj} actualizar={actualizar} muestra={muestra}
                 listo={(r) => { nav(".", { state: { listo: r } }); window.scrollTo(0, 0); actualizar().catch(() => {}); }} />
@@ -126,11 +126,11 @@ function TurnoPropio({ datos: { barbero }, reloj }: { datos: DatosPagina; reloj:
   }, []);
   if (!turno || turno.fecha < reloj.hoy || (turno.fecha === reloj.hoy && aMin(turno.hora) < reloj.min)) return null;
   return (
-    <Link to="mis-turnos" className="blanca mb-2.5 flex items-center gap-4 rounded-canto py-4 pl-4.5 pr-5 transition-[scale] active:scale-[0.99]">
+    <Link to="mis-turnos" className="blanca mb-2 flex items-center gap-4 rounded-canto py-4 pl-4 pr-4 transition-[scale] active:scale-[0.99]">
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold text-suave">Ya tenés turno</span>
-        <span className="titulo mt-1.5 block text-[calc(2rem*var(--talle))]">{mayuscula(nombreDia(turno.fecha, reloj.hoy))}, {hora(turno.hora)}</span>
-        <span className={cx(ENLACE, "mt-1.5 block")}>Ver o cancelar</span>
+        <span className="titulo mt-2 block text-[calc(2rem*var(--talle))]">{mayuscula(nombreDia(turno.fecha, reloj.hoy))}, {hora(turno.hora)}</span>
+        <span className={cx(ENLACE, "mt-2 block")}>Ver o cancelar</span>
       </span>
       <Poste ancho={17} alto={62} className="solo-negro" />
     </Link>
@@ -240,19 +240,19 @@ function Formulario({ datos, reloj, actualizar, listo, muestra }: { datos: Datos
       <Barra barbero={barbero} detalle={`${mayuscula(servicio.name)}, ${plata(servicio.price)}`} />
       <Servicios lista={servicios} elegido={servicio} elegir={(id) => { setServicioId(id); setInicio(null); }} />
 
-      <div ref={encabezado} className="mt-7">
+      <div ref={encabezado} className="mt-8">
         <Calendario valor={fecha} cambiar={cambiarDia} min={reloj.hoy} max={ultimo} etiqueta={`Día: ${fechaLarga(fecha)}. Cambiar`}>
-          <span aria-hidden="true" className="flex items-center gap-3">
+          <span aria-hidden="true" className="flex items-center gap-4">
             <span className="titulo min-w-0 flex-1 text-[calc(2.15rem*var(--talle))]">{diaEscrito(fecha, reloj.hoy)}</span>
             <span className="flex size-13 shrink-0 items-center justify-center rounded-campo bg-realce"><Calendar className="size-6.5" /></span>
           </span>
         </Calendario>
       </div>
 
-      <div ref={horas} aria-live="polite" className="mt-3.5">
-        {errores.hora && <p role="alert" className="mb-3 font-semibold text-mal">{errores.hora}</p>}
+      <div ref={horas} aria-live="polite" className="mt-4">
+        {errores.hora && <p role="alert" className="mb-4 font-semibold text-mal">{errores.hora}</p>}
         {libres.length ? (
-          <div role="radiogroup" aria-label="Hora" className="space-y-4.5">
+          <div role="radiogroup" aria-label="Hora" className="space-y-4">
             {MOMENTOS.map(([nombreMomento, de, a]) => {
               const grupo = libres.filter((h) => h >= de && h < a);
               return grupo.length > 0 && (
@@ -267,18 +267,18 @@ function Formulario({ datos, reloj, actualizar, listo, muestra }: { datos: Datos
             })}
           </div>
         ) : (
-          <div className="rounded-canto bg-panel p-5">
+          <div className="rounded-canto bg-panel p-4">
             <p className="text-xl font-bold">{sinLugar}</p>
             {siguiente ? (
-              <button type="button" onClick={() => cambiarDia(siguiente)} className={cx(estiloBoton("gris", true), "mt-4 min-h-14 w-full justify-between px-4.5 text-left")}>
-                <span>{mayuscula(nombreDia(siguiente, reloj.hoy))} hay {cuantos(libresDe(siguiente).length, "lugar", "lugares")}</span><ChevronRight className="size-5.5 shrink-0" aria-hidden="true" />
+              <button type="button" onClick={() => cambiarDia(siguiente)} className={cx(estiloBoton("gris", true), "mt-4 min-h-14 w-full justify-between px-4 text-left")}>
+                <span>{mayuscula(nombreDia(siguiente, reloj.hoy))} hay {cuantos(libresDe(siguiente).length, "lugar", "lugares")}</span><ChevronRight className="size-6 shrink-0" aria-hidden="true" />
               </button>
             ) : <p className="mt-2 text-suave">No quedan turnos libres en los próximos dos meses.{barbero.phone && " Escribile por WhatsApp, que por ahí se libera uno."}</p>}
           </div>
         )}
       </div>
 
-      <div className="mt-7 space-y-2">
+      <div className="mt-8 space-y-2">
         <Campo etiqueta="Tu nombre" name="name" autoComplete="name" autoCapitalize="words" maxLength={80} enterKeyHint="next" value={nombre} error={errores.nombre}
           onChange={(e) => { setNombre(e.target.value); setErrores((x) => ({ ...x, nombre: undefined })); }} />
         <Campo etiqueta="Tu celular" name="tel" type="tel" inputMode="tel" autoComplete="tel" maxLength={25} enterKeyHint="done" value={tel} error={errores.tel}
@@ -287,8 +287,8 @@ function Formulario({ datos, reloj, actualizar, listo, muestra }: { datos: Datos
         {errores.envio && <p role="alert" className="pt-2 font-semibold text-mal">{errores.envio}</p>}
       </div>
       {/* Con la hora elegida, el botón queda siempre a mano abajo de la pantalla. */}
-      <div className={cx("-mx-6 px-6 pb-2 pt-5 max-[350px]:-mx-4 max-[350px]:px-4", elegida !== null && "zocalo sticky bottom-0 z-10 bg-gradient-to-t from-fondo from-70% to-transparent pb-[max(1rem,env(safe-area-inset-bottom))]")}>
-        <Boton type="submit" ocupado={enviando} className="w-full px-3 text-[clamp(16px,4.9vw,19px)]">{enviando ? "Reservando" : elegida === null ? "Reservar" : `Reservar ${cuando(fecha, reloj.hoy, elegida)}`}</Boton>
+      <div className={cx("-mx-6 px-6 pb-2 pt-6 max-[350px]:-mx-4 max-[350px]:px-4", elegida !== null && "zocalo sticky bottom-0 z-10 bg-gradient-to-t from-fondo from-70% to-transparent pb-[max(1rem,env(safe-area-inset-bottom))]")}>
+        <Boton type="submit" ocupado={enviando} className="w-full px-4 text-[clamp(16px,4.9vw,19px)]">{enviando ? "Reservando" : elegida === null ? "Reservar" : `Reservar ${cuando(fecha, reloj.hoy, elegida)}`}</Boton>
       </div>
     </form>
   );
@@ -308,7 +308,7 @@ function Barra({ barbero, detalle }: { barbero: Barbero; detalle: string }) {
   return (
     <div aria-hidden="true" className="barra fixed inset-x-0 top-0 z-20 animate-bajar bg-fondo lg:hidden">
       <div className="franjas h-2.5" />
-      <div className="mx-auto flex max-w-[30rem] items-center gap-3 px-6 py-2.5 max-[350px]:px-4">
+      <div className="mx-auto flex max-w-[30rem] items-center gap-4 px-6 py-2 max-[350px]:px-4">
         <Avatar nombre={barbero.name} url={barbero.logo_url} className="size-10" />
         <span className="min-w-0 flex-1 truncate text-lg font-bold">{barbero.name}</span>
         <span className="max-w-[50%] shrink-0 truncate text-suave">{detalle}</span>
@@ -324,11 +324,11 @@ function Servicios({ lista, elegido, elegir }: { lista: Service[]; elegido: Serv
       <span className="titulo text-[calc(2rem*var(--talle))] tracking-normal">{plata(s.price)}</span>
     </>
   );
-  const caja = "casilla flex min-h-18 items-center gap-4 rounded-canto px-4.5 py-3.5";
+  const caja = "casilla flex min-h-18 items-center gap-4 rounded-canto px-4 py-4";
   if (lista.length === 1) return <div className={cx(caja, "sola bg-panel")}>{datosDe(lista[0])}</div>;
   return (
     <fieldset className="space-y-2">
-      <legend className="mb-2.5 text-suave">¿Qué te hacés?</legend>
+      <legend className="mb-2 text-suave">¿Qué te hacés?</legend>
       {lista.map((s) => (
         <label key={s.id} className={cx(caja, "cursor-pointer transition-[scale] active:scale-[0.99] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-tinta", s.id === elegido.id ? "blanca" : "bg-panel")}>
           <input type="radio" name="servicio" className="sr-only" checked={s.id === elegido.id} onChange={() => elegir(s.id)} />
@@ -341,7 +341,7 @@ function Servicios({ lista, elegido, elegir }: { lista: Service[]; elegido: Serv
 
 function Pie({ datos: { barbero } }: { datos: DatosPagina }) {
   const insta = instagramDe(barbero), mapa = mapaDe(barbero);
-  const fila = "flex min-h-14 items-center gap-3.5 font-semibold hover:underline [&>svg]:size-6 [&>svg]:shrink-0 [&>svg]:text-suave";
+  const fila = "flex min-h-14 items-center gap-4 font-semibold hover:underline [&>svg]:size-6 [&>svg]:shrink-0 [&>svg]:text-suave";
   return (
     <footer className="mt-8">
       <div className="lista border-y">
@@ -350,7 +350,7 @@ function Pie({ datos: { barbero } }: { datos: DatosPagina }) {
         {insta && <a className={fila} href={insta.url} target="_blank" rel="noreferrer"><Instagram /> {insta.usuario}</a>}
         {mapa && <a className={fila} href={mapa} target="_blank" rel="noreferrer"><MapPin aria-hidden="true" /> {barbero.address}</a>}
       </div>
-      <Link to="/peluqueros" className="mt-4 inline-flex min-h-12 items-center gap-2.5 text-suave hover:text-tinta">Turnos con <Marca className="gap-1.5 text-[1.45rem] text-tinta [&>svg]:h-5.5 [&>svg]:w-auto" /></Link>
+      <Link to="/peluqueros" className="mt-4 inline-flex min-h-12 items-center gap-2 text-suave hover:text-tinta">Turnos con <Marca className="gap-2 text-[1.45rem] text-tinta [&>svg]:h-5.5 [&>svg]:w-auto" /></Link>
     </footer>
   );
 }

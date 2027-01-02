@@ -55,7 +55,7 @@ export function Horarios() {
       <Encabezado titulo="Horarios" volver="/panel/ajustes" />
       <Cuerpo ancho="max-w-2xl">
         {afuera.length > 0 && (
-          <section role="status" className="mb-6 rounded-[18px] bg-panel p-5">
+          <section role="status" className="mb-6 rounded-canto bg-panel p-4">
             <p className="font-semibold text-ojo">{afuera.length === 1 ? "Quedó 1 turno" : `Quedaron ${afuera.length} turnos`} fuera del horario nuevo. {afuera.length === 1 ? "Sigue anotado" : "Siguen anotados"}: decidí vos si {afuera.length === 1 ? "lo" : "los"} movés.</p>
             <ul className="mt-2">{afuera.slice(0, 6).map((t) => <li key={t.id}><button type="button" onClick={() => abrir({ tipo: "turno", turno: t })} className={cx(ENLACE, "min-h-12 text-left")}>{t.client_name}, {nombreDia(t.date, hoy)} a las {hora(t.start_time)}</button></li>)}</ul>
           </section>
@@ -65,18 +65,18 @@ export function Horarios() {
             const x = semana[d], ver = abierto === d && x.abierto;
             return (
               <li key={d}>
-                <div className="flex min-h-18 items-center gap-4.5">
+                <div className="flex min-h-18 items-center gap-4">
                   <Llave prendida={x.abierto} etiqueta={`Atender los ${DIAS_PLURAL[d]}`} cambiar={(v) => { poner(d, { abierto: v }); setAbierto(v ? d : null); }} />
-                  <button type="button" disabled={!x.abierto} aria-expanded={ver} onClick={() => setAbierto(ver ? null : d)} className="flex min-h-16 flex-1 items-center gap-2.5 text-left disabled:cursor-default">
+                  <button type="button" disabled={!x.abierto} aria-expanded={ver} onClick={() => setAbierto(ver ? null : d)} className="flex min-h-16 flex-1 items-center gap-2 text-left disabled:cursor-default">
                     <span className={cx("flex-1 text-[19px]", x.abierto ? "font-bold" : "text-suave")}>{mayuscula(DIAS[d])}</span>
                     <span className={cx("text-right leading-snug", x.abierto ? "font-semibold" : "text-suave")}>{x.abierto ? x.tramos.map((t, i) => <span key={i} className="block">{t.de && hora(t.de)} a {t.a && hora(t.a)}</span>) : "cerrado"}</span>
-                    {x.abierto && <ChevronDown className={cx("size-5.5 text-suave transition-transform", ver && "rotate-180")} aria-hidden="true" />}
+                    {x.abierto && <ChevronDown className={cx("size-6 text-suave transition-transform", ver && "rotate-180")} aria-hidden="true" />}
                   </button>
                 </div>
                 {ver && (
-                  <div className="space-y-2.5 pb-4 pt-1">
+                  <div className="space-y-2 pb-4 pt-1">
                     {x.tramos.map((t, i) => (
-                      <div key={i} className="flex gap-2.5">
+                      <div key={i} className="flex gap-2">
                         <Campo grande etiqueta={i ? "Vuelve" : "Abre"} type="time" step={300} value={t.de} onChange={(e) => tramo(d, i, { de: e.target.value })} className="min-w-0 flex-1" />
                         <Campo grande etiqueta={x.tramos.length > 1 && !i ? "Corta" : "Cierra"} type="time" step={300} value={t.a} onChange={(e) => tramo(d, i, { a: e.target.value })} className="min-w-0 flex-1" />
                       </div>
@@ -93,7 +93,7 @@ export function Horarios() {
             );
           })}
         </ul>
-        <div className="mt-5 space-y-3"><MensajeError>{error}</MensajeError><Boton className="w-full" disabled={!cambio} ocupado={ocupado} onClick={guardar}>{ocupado ? "Guardando" : "Guardar"}</Boton><p className="text-[15px] text-suave">Los turnos que ya están anotados no se tocan.</p></div>
+        <div className="mt-6 space-y-4"><MensajeError>{error}</MensajeError><Boton className="w-full" disabled={!cambio} ocupado={ocupado} onClick={guardar}>{ocupado ? "Guardando" : "Guardar"}</Boton><p className="text-[15px] text-suave">Los turnos que ya están anotados no se tocan.</p></div>
       </Cuerpo>
     </>
   );

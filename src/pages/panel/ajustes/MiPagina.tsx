@@ -24,12 +24,12 @@ export function MiPagina() {
   return (
     <>
       <Encabezado titulo="Mi página" volver="/panel/ajustes" />
-      <Cuerpo className="grid items-start gap-11 lg:grid-cols-2 lg:gap-x-16">
-        <div className="grid min-w-0 gap-11">
+      <Cuerpo className="grid items-start gap-12 lg:grid-cols-2 lg:gap-x-16">
+        <div className="grid min-w-0 gap-12">
           <section>
             <h2 className={SUBTITULO}>La portada</h2>
-            <p className="mb-4 mt-1.5 text-suave">Una foto tuya, del local o de un corte. {gris ? "Se pone sola en blanco y negro." : "En tu página va en colores."}</p>
-            <div className="relative flex h-68 items-end gap-4 overflow-hidden rounded-[18px] p-5">
+            <p className="mb-4 mt-2 text-suave">Una foto tuya, del local o de un corte. {gris ? "Se pone sola en blanco y negro." : "En tu página va en colores."}</p>
+            <div className="relative flex h-68 items-end gap-4 overflow-hidden rounded-canto p-4">
               {gris ? (
                 <>
                   <Portada url={barbero.background_url} fundido="58%" />
@@ -40,9 +40,9 @@ export function MiPagina() {
             </div>
             <Botones tipo="portada" campo="background_url" />
           </section>
-          <section className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5">
+          <section className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4">
             <Avatar nombre={barbero.name} url={barbero.logo_url} className="size-24" />
-            <div><h2 className={SUBTITULO}>Tu logo</h2><p className="mt-1.5 text-suave">Va en un círculo, arriba de todo.</p></div>
+            <div><h2 className={SUBTITULO}>Tu logo</h2><p className="mt-2 text-suave">Va en un círculo, arriba de todo.</p></div>
             <div className="col-span-2"><Botones tipo="logo" campo="logo_url" /></div>
           </section>
         </div>
@@ -52,7 +52,7 @@ export function MiPagina() {
   );
 }
 
-const CHICO = "flex-auto gap-2 px-2.5 max-[350px]:[&>svg]:hidden";
+const CHICO = "flex-auto gap-2 px-2 max-[350px]:[&>svg]:hidden";
 function Botones({ tipo, campo }: { tipo: "logo" | "portada"; campo: "logo_url" | "background_url" }) {
   const { id, base: { barbero } } = usePanel();
   const { ocupado, hacer } = useAccion();
@@ -61,7 +61,7 @@ function Botones({ tipo, campo }: { tipo: "logo" | "portada"; campo: "logo_url" 
   const guardar = (valor: string | null, texto: string) => async () => { await guardarBarbero(id, { [campo]: valor }); await refrescarBase(id); avisar(texto); };
   const elegir = (a: File | undefined) => a && hacer(async () => { const nueva = await subirFoto(id, a, tipo); await guardar(nueva, "Quedó la foto nueva.")(); borrarFoto(id, url); });
   return (
-    <div className="mt-3 flex gap-2">
+    <div className="mt-4 flex gap-2">
       <Boton v="gris" chico className={CHICO} ocupado={ocupado} onClick={() => entrada.current?.click()}><Camera className="size-5" aria-hidden="true" /> {ocupado ? "Guardando" : url ? "Cambiar" : "Elegir una foto"}</Boton>
       {url && <Boton v="gris" chico className={CHICO} disabled={ocupado} onClick={() => hacer(guardar(girada(url), "Giraste la foto."))}><RotateCw className="size-5" aria-hidden="true" /> Girar</Boton>}
       {url && <Boton v="gris" chico className={CHICO} disabled={ocupado} onClick={() => hacer(async () => { await guardar(null, "Sacaste la foto.")(); borrarFoto(id, url); })}><Trash2 className="size-5" aria-hidden="true" /> Sacar</Boton>}
@@ -95,7 +95,7 @@ function Datos() {
   return (
     <form onSubmit={guardar} noValidate>
       <h2 className={SUBTITULO}>Tus datos</h2>
-      <div className="mb-5 mt-4 space-y-2.5">
+      <div className="mb-6 mt-4 space-y-2">
         <Campo etiqueta="Nombre" value={d.name} maxLength={60} autoComplete="organization" onChange={poner("name")} />
         <Campo etiqueta="WhatsApp" type="tel" inputMode="tel" autoComplete="tel" maxLength={25} value={d.phone} onChange={poner("phone")} />
         <Campo etiqueta="Dirección" value={d.address} maxLength={120} autoComplete="street-address" placeholder="San Martín 450, Rufino" onChange={poner("address")} />
@@ -103,7 +103,7 @@ function Datos() {
         <Campo etiqueta="Link" value={d.slug} maxLength={40} autoCapitalize="none" autoComplete="off" spellCheck={false} antes={<span className="text-suave">{location.host}/</span>} ayuda={d.slug !== antes.slug ? "El link anterior va a seguir llevando a tu página." : undefined} onChange={poner("slug")} />
       </div>
       <MensajeError>{error}</MensajeError>
-      <Boton type="submit" className="mt-3 w-full" disabled={!cambio} ocupado={ocupado}>{ocupado ? "Guardando" : "Guardar"}</Boton>
+      <Boton type="submit" className="mt-4 w-full" disabled={!cambio} ocupado={ocupado}>{ocupado ? "Guardando" : "Guardar"}</Boton>
     </form>
   );
 }

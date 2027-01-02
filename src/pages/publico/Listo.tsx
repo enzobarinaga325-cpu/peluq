@@ -30,22 +30,22 @@ export function Listo({ barbero, turno }: { barbero: Barbero; turno: Reservado }
   return (
     <>
       <div className="franjas h-2.5" aria-hidden="true" />
-      <div className="mx-auto max-w-[30rem] px-6 pb-12 pt-9 max-[350px]:px-4">
+      <div className="mx-auto max-w-[30rem] px-6 pb-12 pt-8 max-[350px]:px-4">
         <main className="animate-aparecer">
           <div ref={titulo} tabIndex={-1} className="outline-none"><Nombre texto={`Listo, ${turno.nombre.split(" ")[0]}`} tope={92} lugar={340} /></div>
           <p className="mt-4 text-lg">{barbero.name} te espera</p>
-          <div className="blanca mt-6 rounded-[20px] px-5 pb-5 pt-5">
+          <div className="blanca mt-6 rounded-canto px-4 pb-6 pt-6">
             <p className="text-lg font-bold">{/^(Hoy|Mañana)/i.test(cerca) ? `${mayuscula(cerca)}, ${fechaLarga(turno.fecha)}` : mayuscula(fechaLarga(turno.fecha))}</p>
-            <div className="mt-3 flex items-center justify-between gap-4"><p className="titulo text-[calc(clamp(5.5rem,30vw,8.4rem)*var(--talle))] leading-[0.8] tracking-[-0.02em]">{hora(turno.hora)}</p><Poste ancho={22} alto={78} className="solo-negro" /></div>
+            <div className="mt-4 flex items-center justify-between gap-4"><p className="titulo text-[calc(clamp(5.5rem,30vw,8.4rem)*var(--talle))] leading-[0.8] tracking-[-0.02em]">{hora(turno.hora)}</p><Poste ancho={22} alto={78} className="solo-negro" /></div>
             <p className="mt-4 text-suave">{mayuscula(turno.servicio)}, {minutos(turno.minutos)}, {plata(turno.precio)}</p>
             {barbero.address && <p className="text-suave">{barbero.address}</p>}
           </div>
         </main>
-        <div className="mt-2.5 space-y-2.5">
+        <div className="mt-2 space-y-2">
           <a href={agenda} target={agenda.startsWith("/") ? undefined : "_blank"} rel="noreferrer" className={cx(estiloBoton("gris"), "w-full")}><CalendarPlus className="size-6" aria-hidden="true" /> Agendarlo en el celular</a>
           {barbero.phone && <a href={enlaceWhatsapp(barbero.phone)} target="_blank" rel="noreferrer" className={cx(estiloBoton("gris"), "w-full")}><MessageCircle className="size-6" aria-hidden="true" /> Escribirle por WhatsApp</a>}
         </div>
-        <p className="mt-7 text-suave">¿No podés venir? <Link to="mis-turnos" className={cx(ENLACE, "text-tinta")}>Cancelalo acá</Link> y le queda libre a otro.</p>
+        <p className="mt-8 text-suave">¿No podés venir? <Link to="mis-turnos" className={cx(ENLACE, "text-tinta")}>Cancelalo acá</Link> y le queda libre a otro.</p>
         <p className="mt-2"><Link to="." state={null} className={estiloBoton("texto")}>Sacar otro turno</Link></p>
       </div>
     </>

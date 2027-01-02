@@ -38,15 +38,15 @@ export function Venta() {
       <div className="relative flex min-h-svh flex-col">
         <span className="absolute inset-x-0 top-0 h-[min(133vw,80svh)] lg:hidden"><Portada fundido="60%" /></span>
         <span className="absolute inset-y-0 right-0 w-[58%] max-lg:hidden"><Portada fundido="80%" posicion="50% 40%" /><span className="absolute inset-y-0 left-0 w-1/2 bg-linear-to-r from-fondo to-transparent" /></span>
-        <header className={cx(SECCION, "relative flex w-full items-center justify-between pt-5 lg:pt-8")}>
+        <header className={cx(SECCION, "relative flex w-full items-center justify-between pt-6 lg:pt-8")}>
           <Marca className="lg:text-[2.6rem]" />
-          <Link to="/ingresar" className="-mr-3 inline-flex min-h-12 items-center px-3 text-lg font-semibold underline-offset-[6px] hover:underline">Entrar</Link>
+          <Link to="/ingresar" className="-mr-3 inline-flex min-h-12 items-center px-4 text-lg font-semibold underline-offset-[6px] hover:underline">Entrar</Link>
         </header>
         <section className={cx(SECCION, "relative mt-auto w-full animate-aparecer pb-8 pt-52 lg:pb-12 lg:pt-12")}>
           <h1 className="titulo text-[min(5.3rem,21.2vw)] leading-[0.86] lg:text-[min(9.6rem,10.8vw,14.4svh)]">Vos cortá. <br />Los turnos <br />se anotan <br />solos.</h1>
-          <p className={cx(BAJADA, "mt-5 lg:mt-7 lg:max-w-lg")}>Tus clientes eligen día y hora desde el celular, sin escribirte.</p>
-          {alta("Crear mi página gratis", "mt-6 w-full sm:w-auto sm:px-9 lg:mt-8")}
-          <p className="mt-3.5 text-suave max-sm:text-center">Un mes gratis. No pide tarjeta.</p>
+          <p className={cx(BAJADA, "mt-6 lg:mt-8 lg:max-w-lg")}>Tus clientes eligen día y hora desde el celular, sin escribirte.</p>
+          {alta("Crear mi página gratis", "mt-6 w-full sm:w-auto sm:px-8 lg:mt-8")}
+          <p className="mt-4 text-suave max-sm:text-center">Un mes gratis. No pide tarjeta.</p>
         </section>
       </div>
       <main>
@@ -70,8 +70,8 @@ function Tuya({ nombre, setNombre, color, setColor }: { nombre: string; setNombr
       <div>
         <h2 className={H2}>Así queda la tuya</h2>
         <p className={cx(BAJADA, "mt-4 lg:mt-6")}>Con tu nombre, tu foto y tu poste.</p>
-        <Campo etiqueta="Probá con el nombre de tu peluquería" value={nombre} maxLength={40} autoComplete="organization" autoCapitalize="words" enterKeyHint="done" placeholder={EJEMPLO} onChange={(e) => setNombre(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} className="mt-7 lg:max-w-md" />
-        <Colores sueltos valor={color} cambiar={setColor} className="mt-3 lg:max-w-md" />
+        <Campo etiqueta="Probá con el nombre de tu peluquería" value={nombre} maxLength={40} autoComplete="organization" autoCapitalize="words" enterKeyHint="done" placeholder={EJEMPLO} onChange={(e) => setNombre(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} className="mt-8 lg:max-w-md" />
+        <Colores sueltos valor={color} cambiar={setColor} className="mt-4 lg:max-w-md" />
         <p className="mt-4 text-suave [overflow-wrap:anywhere]">Tu link: <span className="font-semibold text-tinta">{location.host}/{enlaceDe(quien) || enlaceDe(EJEMPLO)}</span></p>
       </div>
       <Telefono nombre={quien} className="mx-auto mt-10 max-[350px]:-mx-3.5 lg:mt-0" />
@@ -81,7 +81,7 @@ function Tuya({ nombre, setNombre, color, setColor }: { nombre: string; setNombr
 
 const TARDE = [{ de: 930, nombre: "Julián Peralta" }, { de: 1065, nombre: "Gonzalo Vidal" }, { de: 1155, nombre: "Tadeo Lamas", fijo: true }];
 const LIBRES = [975, 1020, 1110, 1200];
-const HOJA = "rounded-hoja bg-panel p-5 lg:p-9";
+const HOJA = "rounded-hoja bg-panel p-4 lg:p-8";
 /** Se saca un turno de mentira y se ve cómo entra en la agenda. */
 function Prueba() {
   const [elegida, setElegida] = useState<number | null>(null);
@@ -90,20 +90,20 @@ function Prueba() {
     <section className={cx(SECCION, "pt-24 lg:pt-44")}>
       <h2 className={H2}>Sacate un turno</h2>
       <p className={cx(BAJADA, "mt-4 lg:mt-6")}>Tocá una hora, como si fueras el cliente.</p>
-      <div className="mt-7 grid gap-3 lg:mt-12 lg:grid-cols-2 lg:gap-5">
+      <div className="mt-8 grid gap-4 lg:mt-12 lg:grid-cols-2 lg:gap-4">
         <div className={HOJA}>
-          <p className="flex items-center gap-3 rounded-canto bg-realce px-4.5 py-3.5"><span className="flex-1 leading-snug"><span className="block text-[19px] font-bold">Corte</span><span className="block text-[15px] text-suave">45 minutos</span></span><span className="titulo text-[2.05rem]">{plata(18000)}</span></p>
-          <h3 className="titulo pb-4 pt-7 text-[2.1rem]">Mañana a la tarde</h3>
+          <p className="flex items-center gap-4 rounded-canto bg-realce px-4 py-4"><span className="flex-1 leading-snug"><span className="block text-[19px] font-bold">Corte</span><span className="block text-[15px] text-suave">45 minutos</span></span><span className="titulo text-[2.05rem]">{plata(18000)}</span></p>
+          <h3 className="titulo pb-4 pt-8 text-[2.1rem]">Mañana a la tarde</h3>
           <div role="radiogroup" aria-label="Hora" className="grid grid-cols-4 gap-2 max-[350px]:grid-cols-2">
             {LIBRES.map((h) => <button key={h} type="button" role="radio" aria-checked={h === elegida} onClick={() => setElegida(h)} className={cx("numero min-h-15 rounded-campo text-[1.35rem] transition-[scale,background-color] active:scale-95", h === elegida ? "bg-tinta text-fondo" : "bg-realce hover:brightness-125")}>{hora(h)}</button>)}
           </div>
-          <p aria-live="polite" className={cx("mt-5 min-h-12", elegida === null ? "text-suave" : "font-semibold")}>{elegida === null ? "Tu cliente pone su nombre, su celular y listo. No se baja nada." : `Listo. Tenés turno mañana a las ${hora(elegida)}.`}</p>
+          <p aria-live="polite" className={cx("mt-6 min-h-12", elegida === null ? "text-suave" : "font-semibold")}>{elegida === null ? "Tu cliente pone su nombre, su celular y listo. No se baja nada." : `Listo. Tenés turno mañana a las ${hora(elegida)}.`}</p>
         </div>
         <div className={HOJA}>
           <h3 className="titulo text-[2.1rem]">Y esto ves vos</h3>
           <ul className="lista mt-2">
             {filas.map((f) => (
-              <li key={f.vos ? "vos" : f.de} className={cx("flex min-h-19 items-center gap-3", f.vos && "blanca -mx-2.5 animate-aparecer rounded-canto !border-0 px-2.5")}>
+              <li key={f.vos ? "vos" : f.de} className={cx("flex min-h-19 items-center gap-4", f.vos && "blanca -mx-2 animate-aparecer rounded-canto !border-0 px-2")}>
                 <span className="titulo w-22 shrink-0 text-[2.05rem] tracking-normal">{hora(f.de)}</span>
                 <span className="min-w-0 flex-1 leading-snug"><span className="block text-[19px] font-bold">{f.nombre}</span><span className="block text-[15px] text-suave">{f.vos ? "Recién, por tu página" : f.fijo ? "Viene todas las semanas" : "Corte"}</span></span>
                 {f.vos && <Poste ancho={12} alto={38} gira className="mr-2" />}
@@ -127,7 +127,7 @@ function Dia() {
       {MOMENTOS.map(([cuando, cosas]) => (
         <div key={cuando} className="lg:grid lg:grid-cols-2 lg:gap-16 lg:border-t lg:py-14">
           <h2 className={H2}>{cuando}</h2>
-          <ul className="lista mt-4 lg:mt-0">{cosas.map((c) => <li key={c} className="py-4.5 text-[19px] font-semibold leading-snug lg:text-[1.35rem] lg:first:pt-1">{c}</li>)}</ul>
+          <ul className="lista mt-4 lg:mt-0">{cosas.map((c) => <li key={c} className="py-4 text-[19px] font-semibold leading-snug lg:text-[1.35rem] lg:first:pt-1">{c}</li>)}</ul>
         </div>
       ))}
     </section>
@@ -155,7 +155,7 @@ function Precio({ config, children }: { config: Config | null; children: ReactNo
       <div className={cx(SECCION, "py-14 lg:py-24")}>
         <h2 className="titulo text-[min(8rem,31.4vw)] leading-[0.88] lg:text-[min(12.2rem,15vw)]">Un mes <br className="lg:hidden" />gratis</h2>
         <p className="mt-6 max-w-xl text-lg lg:mt-8 lg:text-[1.35rem]">{config?.precio ? `Después son ${plata(config.precio)} por mes, con todo incluido.` : "Probala con tus clientes de verdad."} Si no te sirve, no pagás nada.</p>
-        {config?.precio && config.cobra && <p className="mt-3 max-w-xl text-suave">Se paga con Mercado Pago y lo cancelás cuando quieras.</p>}
+        {config?.precio && config.cobra && <p className="mt-4 max-w-xl text-suave">Se paga con Mercado Pago y lo cancelás cuando quieras.</p>}
         {children}
       </div>
     </section>
@@ -175,7 +175,7 @@ function Preguntas({ config }: { config: Config | null }) {
   return (
     <section className={cx(SECCION, "pt-24 lg:grid lg:grid-cols-[1fr_1.35fr] lg:gap-16 lg:pt-36")}>
       <h2 className={H2}>Antes de arrancar</h2>
-      <div className="lista mt-5 lg:mt-0">
+      <div className="lista mt-6 lg:mt-0">
         {lista.map(([p, r]) => (
           <details key={p} className="group">
             <summary className="flex min-h-18 list-none items-center gap-4 py-4 text-[19px] [&::-webkit-details-marker]:hidden"><span className="flex-1 font-bold leading-snug">{p}</span><ChevronDown className="size-6 shrink-0 text-suave transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
@@ -196,7 +196,7 @@ function Final({ config }: { config: Config | null }) {
         <section id="contacto" className="scroll-mt-10 pb-20">
           <h2 className={H2}>¿Te quedó alguna duda?</h2>
           <p className={cx(BAJADA, "mt-4 lg:mt-6")}>Escribinos y te responde alguien del equipo.</p>
-          <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-2 sm:flex-row">
             {config.whatsapp && <a href={enlaceWhatsapp(config.whatsapp, `Hola, quiero preguntarles por ${MARCA}.`)} target="_blank" rel="noreferrer" className={boton}><MessageCircle className="size-6" aria-hidden="true" /> Por WhatsApp</a>}
             {config.instagram && <a href={`https://instagram.com/${config.instagram}`} target="_blank" rel="noreferrer" className={boton}><Instagram className="size-6" /> Por Instagram</a>}
           </div>

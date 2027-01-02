@@ -53,7 +53,7 @@ export function CerrarDias({ fecha, varios }: { fecha: string; varios?: boolean 
   if (avisarles) return (
     <Hoja abierta cerrar={cerrar} titulo="Avisales a tus clientes">
       <p className="text-suave">Cancelaste sus turnos, pero ellos todavía no lo saben.</p>
-      <ul className="lista mt-3">{avisarles.map((t) => <li key={t.id} className="flex min-h-18 items-center gap-3 py-2"><span className="min-w-0 flex-1 leading-snug"><span className="font-bold [overflow-wrap:anywhere]">{t.client_name}</span><span className="block text-[15px] text-suave">{mayuscula(nombreDia(t.date, hoy))}, {hora(t.start_time)}</span></span><a href={enlaceWhatsapp(celular(t.client_phone, base.barbero.phone))} target="_blank" rel="noreferrer" className={estiloBoton("lleno", true)}><MessageCircle className="size-5" aria-hidden="true" /> Escribirle</a></li>)}</ul>
+      <ul className="lista mt-4">{avisarles.map((t) => <li key={t.id} className="flex min-h-18 items-center gap-4 py-2"><span className="min-w-0 flex-1 leading-snug"><span className="font-bold [overflow-wrap:anywhere]">{t.client_name}</span><span className="block text-[15px] text-suave">{mayuscula(nombreDia(t.date, hoy))}, {hora(t.start_time)}</span></span><a href={enlaceWhatsapp(celular(t.client_phone, base.barbero.phone))} target="_blank" rel="noreferrer" className={estiloBoton("lleno", true)}><MessageCircle className="size-5" aria-hidden="true" /> Escribirle</a></li>)}</ul>
       <Boton v="gris" className="mt-4 w-full" onClick={cerrar}>Listo</Boton>
     </Hoja>
   );
@@ -61,19 +61,19 @@ export function CerrarDias({ fecha, varios }: { fecha: string; varios?: boolean 
     <Hoja abierta cerrar={cerrar} titulo="Cerrar">
       <Opciones etiqueta="Qué cerrar" valor={cual} cambiar={setCual} lista={[["dia", `Solo ${fecha === hoy ? "hoy" : `el ${DIAS[dia]} ${numeroDia(fecha)}`}`], ["varios", "Varios días seguidos"], ["siempre", `Todos los ${DIAS_PLURAL[dia]}`]]} />
       {cual === "varios" && (
-        <div className="mt-2 flex gap-2.5">
+        <div className="mt-2 flex gap-2">
           <Campo etiqueta="Desde" type="date" value={desde} min={hoy} onChange={(e) => { if (e.target.value) { setDesde(e.target.value); if (hasta < e.target.value) setHasta(e.target.value); } }} className="min-w-0 flex-1" />
           <Campo etiqueta="Hasta" type="date" value={hasta} min={desde} onChange={(e) => { if (e.target.value) setHasta(e.target.value); }} className="min-w-0 flex-1" />
         </div>
       )}
       {turnos.length > 0 && (
-        <div className="mt-4 rounded-canto bg-campo px-4.5 py-4">
+        <div className="mt-4 rounded-canto bg-campo px-4 py-4">
           <p className="font-bold">{turnos.length === 1 ? "Hay 1 turno anotado" : `Hay ${turnos.length} turnos anotados`}</p>
-          <ul className="mt-1.5 text-suave">{turnos.slice(0, 5).map((t) => <li key={t.id}>{t.client_name}, {cual === "dia" ? "" : `${nombreDia(t.date, hoy)} a las `}{hora(t.start_time)}</li>)}</ul>
+          <ul className="mt-2 text-suave">{turnos.slice(0, 5).map((t) => <li key={t.id}>{t.client_name}, {cual === "dia" ? "" : `${nombreDia(t.date, hoy)} a las `}{hora(t.start_time)}</li>)}</ul>
           {turnos.length > 5 && <p className="text-suave">y {turnos.length - 5} más</p>}
         </div>
       )}
-      <div className="mt-5 space-y-2.5">
+      <div className="mt-6 space-y-2">
         <MensajeError>{error}</MensajeError>
         {turnos.length ? <><Boton className="w-full" ocupado={ocupado} onClick={() => guardar(false)}>Cerrar y dejar {turnos.length === 1 ? "el turno" : "los turnos"}</Boton><Boton v="gris" className="w-full text-mal" ocupado={ocupado} onClick={() => guardar(true)}>Cerrar y cancelar {turnos.length === 1 ? "el turno" : `los ${turnos.length} turnos`}</Boton></> : <Boton className="w-full" ocupado={ocupado} onClick={() => guardar(false)}>Cerrar</Boton>}
       </div>
@@ -100,9 +100,9 @@ export function HorarioDelDia({ fecha }: { fecha: string }) {
   }
   return (
     <Hoja abierta cerrar={cerrar} titulo={mayuscula(fecha === hoy ? "Hoy" : fechaLarga(fecha))}>
-      <form onSubmit={guardar} className="space-y-5">
+      <form onSubmit={guardar} className="space-y-6">
         <p className="text-suave">Vale solo para este día. Los demás siguen igual.</p>
-        <div className="flex gap-2.5">
+        <div className="flex gap-2">
           <Campo etiqueta="Abrís a las" type="time" step={300} required grande value={desde} onChange={(e) => setDesde(e.target.value)} className="min-w-0 flex-1" />
           <Campo etiqueta="Cerrás a las" type="time" step={300} required grande value={hasta} onChange={(e) => setHasta(e.target.value)} className="min-w-0 flex-1" />
         </div>
@@ -125,11 +125,11 @@ export function Recordatorios({ fecha }: { fecha: string }) {
   return (
     <Hoja abierta cerrar={cerrar} titulo={`Recordatorios de ${nombreDia(fecha, hoy)}`}>
       <p className="text-suave">{faltan ? `${cuantos(faltan, "cliente", "clientes")} sin avisar. Se abre WhatsApp con el mensaje escrito y vos lo mandás.` : "Ya les avisaste a todos los que tienen celular."}</p>
-      <ul className="lista mt-3">
+      <ul className="lista mt-4">
         {turnos.map((t) => {
           const tel = celular(t.client_phone, base.barbero.phone), listo = hechos.includes(t.id);
           return (
-            <li key={t.id} className="flex min-h-18 items-center gap-3 py-2">
+            <li key={t.id} className="flex min-h-18 items-center gap-4 py-2">
               <span className="min-w-0 flex-1 leading-snug"><span className="font-bold [overflow-wrap:anywhere]">{t.client_name}</span><span className="block text-[15px] text-suave">{hora(t.start_time)}{!tel && ", sin celular"}</span></span>
               {tel && <a onClick={() => marcar(t)} href={enlaceWhatsapp(tel, mensajeRecordatorio({ cliente: t.client_name.trim(), barbero: base.barbero.name, servicio: base.servicios.find((s) => s.id === t.service_id)?.name ?? "corte", fecha: t.date, hora: t.start_time }))} target="_blank" rel="noreferrer" className={estiloBoton(listo ? "gris" : "lleno", true)}>{listo ? <><Check className="size-5" aria-hidden="true" /> Avisado</> : <><MessageCircle className="size-5" aria-hidden="true" /> Avisarle</>}</a>}
             </li>

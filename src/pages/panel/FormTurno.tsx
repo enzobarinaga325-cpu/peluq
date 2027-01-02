@@ -23,8 +23,8 @@ function Sugerencias({ texto, elegir }: { texto: string; elegir: (c: Cliente) =>
   const lista = busco.length < 2 ? [] : clientes.filter((c) => plano(c.nombre).split(" ").some((p) => p.startsWith(busco)) || plano(c.nombre).startsWith(busco)).slice(0, 4);
   if (!lista.length || (lista.length === 1 && lista[0].nombre === texto)) return null;
   return (
-    <ul aria-label="Clientes que ya vinieron" className="lista mt-1.5 overflow-hidden rounded-campo bg-realce">
-      {lista.map((c) => <li key={c.clave}><button type="button" onClick={() => elegir(c)} className="flex min-h-13 w-full items-center gap-3 px-4 text-left hover:bg-linea"><span className="min-w-0 flex-1 truncate font-semibold">{c.nombre}</span><span className="text-[15px] text-suave">{c.telefono ? telefonoLindo(c.telefono) : "sin celular"}</span></button></li>)}
+    <ul aria-label="Clientes que ya vinieron" className="lista mt-2 overflow-hidden rounded-campo bg-realce">
+      {lista.map((c) => <li key={c.clave}><button type="button" onClick={() => elegir(c)} className="flex min-h-13 w-full items-center gap-4 px-4 text-left hover:bg-linea"><span className="min-w-0 flex-1 truncate font-semibold">{c.nombre}</span><span className="text-[15px] text-suave">{c.telefono ? telefonoLindo(c.telefono) : "sin celular"}</span></button></li>)}
     </ul>
   );
 }
@@ -98,18 +98,18 @@ export function FormTurno({ v }: { v: Extract<Ventana, { tipo: "anotar" | "cambi
 
   return (
     <Hoja abierta cerrar={cerrar} titulo={bloquear ? (antes ? "Cambiar el rato bloqueado" : "Bloquear un rato") : antes ? "Cambiar el turno" : "Anotar un turno"}>
-      <form onSubmit={guardar} noValidate className="space-y-5">
-        <div className="space-y-2.5">
+      <form onSubmit={guardar} noValidate className="space-y-6">
+        <div className="space-y-2">
           <Calendario valor={fecha} cambiar={(f) => { setFecha(f); if (nuevo && !bloquear) setElegida(null); setError(null); }} etiqueta={`Día: ${fechaLarga(fecha)}. Cambiar`}>
-            <span aria-hidden="true" className="flex items-center gap-3 rounded-campo bg-campo px-4 py-2.5"><span className="min-w-0 flex-1"><span className={ETIQUETA}>Día</span><span className="block text-lg font-semibold">{mayuscula(fecha === hoy ? `hoy, ${DIAS[diaSemana(fecha)]} ${numeroDia(fecha)}` : fechaLarga(fecha))}</span></span><Calendar className="size-6 shrink-0" /></span>
+            <span aria-hidden="true" className="flex items-center gap-4 rounded-campo bg-campo px-4 py-2"><span className="min-w-0 flex-1"><span className={ETIQUETA}>Día</span><span className="block text-lg font-semibold">{mayuscula(fecha === hoy ? `hoy, ${DIAS[diaSemana(fecha)]} ${numeroDia(fecha)}` : fechaLarga(fecha))}</span></span><Calendar className="size-6 shrink-0" /></span>
           </Calendario>
           {bloquear ? (
-            <div className="flex gap-2.5"><Reloj id="desde" etiqueta="Desde" valor={inicio} cambiar={setElegida} /><Reloj id="hasta" etiqueta="Hasta" valor={inicio === null ? null : Math.min(inicio + dura, 1439)} cambiar={(m) => { if (inicio === null) setElegida(m - dura); else setDura(m - inicio); }} /></div>
+            <div className="flex gap-2"><Reloj id="desde" etiqueta="Desde" valor={inicio} cambiar={setElegida} /><Reloj id="hasta" etiqueta="Hasta" valor={inicio === null ? null : Math.min(inicio + dura, 1439)} cambiar={(m) => { if (inicio === null) setElegida(m - dura); else setDura(m - inicio); }} /></div>
           ) : (
             <div>
               <Reloj id="hora" etiqueta="Hora" valor={inicio} cambiar={(m) => { setElegida(m); setError(null); }} />
               {libres.length > 0 && (
-                <div role="group" aria-label="Horarios libres" className="-mx-5 mt-2.5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:max-h-31 sm:flex-wrap sm:overflow-y-auto sm:px-0">
+                <div role="group" aria-label="Horarios libres" className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:max-h-31 sm:flex-wrap sm:overflow-y-auto sm:px-0">
                   {libres.map((h) => <button key={h} type="button" aria-pressed={h === inicio} ref={h === inicio ? (b) => { b?.scrollIntoView({ inline: "center", block: "nearest" }); } : undefined} onClick={() => { setElegida(h); setError(null); }} className={cx("numero min-h-12 shrink-0 rounded-campo px-4 text-xl transition-[scale,background-color] active:scale-95", h === inicio ? "bg-tinta text-fondo" : "bg-campo hover:bg-linea")}>{hora(h)}</button>)}
                 </div>
               )}
@@ -119,7 +119,7 @@ export function FormTurno({ v }: { v: Extract<Ventana, { tipo: "anotar" | "cambi
         </div>
 
         {bloquear ? <Campo etiqueta="Motivo (solo lo ves vos)" value={nombre} maxLength={40} onChange={(e) => setNombre(e.target.value)} placeholder="Comida, trámite" /> : (
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <div>
               <Campo etiqueta="Nombre" value={nombre} autoFocus={nuevo?.hora !== undefined && !nuevo.nombre} autoComplete="off" autoCapitalize="words" maxLength={80} enterKeyHint="next" onChange={(e) => { setNombre(e.target.value); setError(null); }} />
               {!antes && <Sugerencias texto={nombre} elegir={(c) => { setNombre(c.nombre); if (c.telefono) setTel(c.telefono); }} />}
@@ -130,8 +130,8 @@ export function FormTurno({ v }: { v: Extract<Ventana, { tipo: "anotar" | "cambi
             {antes?.recurring_id && <Opciones etiqueta="Qué cambiar" valor={alcance} cambiar={setAlcance} lista={[["este", "Cambiar solo este día"], ["todos", `Cambiar todos los ${dias}`]]} />}
             {!semanal && alcance === "este" && (
               <details className="group">
-                <summary className="flex min-h-12 list-none items-center gap-2.5 [&::-webkit-details-marker]:hidden"><span className="min-w-0 flex-1 text-suave">{plata(precio.replace(/\D/g, ""))}, {minutos(dura)}</span><span className={cx(ENLACE, "group-open:hidden")}>Cambiar</span></summary>
-                <div className="mt-1 flex gap-2.5"><Campo etiqueta="Precio" inputMode="numeric" value={precio} onChange={(e) => setPrecio(e.target.value)} className="flex-1" /><Campo etiqueta="Minutos" inputMode="numeric" value={String(dura || "")} onChange={(e) => setDura(Number(e.target.value.replace(/\D/g, "")) || 0)} className="flex-1" /></div>
+                <summary className="flex min-h-12 list-none items-center gap-2 [&::-webkit-details-marker]:hidden"><span className="min-w-0 flex-1 text-suave">{plata(precio.replace(/\D/g, ""))}, {minutos(dura)}</span><span className={cx(ENLACE, "group-open:hidden")}>Cambiar</span></summary>
+                <div className="mt-1 flex gap-2"><Campo etiqueta="Precio" inputMode="numeric" value={precio} onChange={(e) => setPrecio(e.target.value)} className="flex-1" /><Campo etiqueta="Minutos" inputMode="numeric" value={String(dura || "")} onChange={(e) => setDura(Number(e.target.value.replace(/\D/g, "")) || 0)} className="flex-1" /></div>
               </details>
             )}
           </div>
