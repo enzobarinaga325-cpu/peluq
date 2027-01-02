@@ -6,11 +6,11 @@ import { PORTADA_DE_SIEMPRE, fotoDe } from "@/lib/foto";
 import { iniciales } from "@/lib/formato";
 import { Poste } from "./Poste";
 
-const twMerge = extendTailwindMerge({ extend: { theme: { color: ["fondo", "panel", "realce", "campo", "linea", "borde", "tinta", "suave", "franja", "bien", "ojo", "mal"], radius: ["canto", "campo", "hoja"] } } });
+const twMerge = extendTailwindMerge({ extend: { theme: { color: ["fondo", "panel", "realce", "campo", "linea", "borde", "tinta", "suave", "franja", "bien", "ojo", "mal", "boton", "en-boton"], radius: ["canto", "campo", "hoja"] } } });
 export const cx = (...c: Parameters<typeof clsx>) => twMerge(clsx(c));
 
 const BOTON = {
-  lleno: "bg-tinta text-fondo hover:bg-tinta/88 disabled:not-aria-busy:bg-realce disabled:not-aria-busy:text-suave disabled:not-aria-busy:opacity-100",
+  lleno: "lleno bg-boton text-en-boton hover:bg-boton/88 disabled:not-aria-busy:bg-realce disabled:not-aria-busy:text-suave disabled:not-aria-busy:opacity-100",
   gris: "bg-realce text-tinta hover:brightness-125",
   texto: "text-tinta underline underline-offset-[6px] decoration-2 decoration-borde hover:decoration-tinta",
   peligro: "bg-mal text-fondo hover:brightness-110",
@@ -158,7 +158,7 @@ export function Portada({ url, className, posicion, fundido = "55%" }: { url?: s
 export function Avatar({ nombre, url, className }: { nombre: string; url?: string | null; className?: string }) {
   return url
     ? <Foto url={url} alt="" posicion="50% 50%" className={cx("size-12 shrink-0 rounded-full bg-panel", className)} />
-    : <span aria-hidden="true" className={cx("size-12 shrink-0 rounded-full bg-white [container-type:size]", className)}><span className="titulo flex h-full items-center justify-center text-[46cqw] text-[#0a0a0a]">{iniciales(nombre)}</span></span>;
+    : <span aria-hidden="true" className={cx("size-12 shrink-0 rounded-full bg-white iniciales [container-type:size]", className)}><span className="titulo flex h-full items-center justify-center text-[46cqw] text-[#0a0a0a]">{iniciales(nombre)}</span></span>;
 }
 
 /** Ventana que sube desde abajo en el celular y queda al centro en la compu. */

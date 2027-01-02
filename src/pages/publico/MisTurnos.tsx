@@ -5,21 +5,21 @@ import { Boton, Campo, Cargando, Falla, estiloBoton } from "@/components/ui";
 import { cancelarTurno, cargarPagina, misTurnos, type MiTurno } from "@/lib/publico";
 import { ahora, fechaLarga, hora, mayuscula, nombreDia } from "@/lib/tiempo";
 import { celular } from "@/lib/telefono";
-import { useFranja } from "@/lib/franja";
+import { DISENOS, LetraDeTitulos, useDiseno } from "@/lib/diseno";
 import { olvidar, recuerdo } from "@/lib/recuerdo";
 import { useCarga } from "@/lib/usoCarga";
 import { useTitulo } from "@/lib/useTitulo";
 import type { Barbero } from "@/lib/types";
-import { claveTurno, type ClienteGuardado, type TurnoGuardado } from "./Pagina";
+import { claveAspecto, claveTurno, type Aspecto, type ClienteGuardado, type TurnoGuardado } from "./Pagina";
 
 /** Ver y cancelar los turnos propios con el celular con el que se reservó. */
 export function MisTurnos() {
   const { slug = "" } = useParams();
   const { datos, error, cargar } = useCarga(() => cargarPagina(slug), [slug]);
   const barbero = datos && "barbero" in datos ? datos.barbero : null;
-  useFranja(barbero);
+  const diseno = useDiseno(barbero ?? recuerdo<Aspecto>(claveAspecto(slug)));
   useTitulo(barbero ? `Mis turnos con ${barbero.name}` : "Mis turnos");
-  if (barbero) return <Buscar barbero={barbero} />;
+  if (barbero) return <LetraDeTitulos value={DISENOS[diseno].letra}><Buscar barbero={barbero} /></LetraDeTitulos>;
   if (error) return <Falla titulo="No hay conexión" probar={cargar}>Fijate si tenés señal.</Falla>;
   if (datos && "mudado" in datos) return <Navigate to={`/${datos.mudado}/mis-turnos`} replace />;
   if (datos === null) return <Falla titulo="No encontramos esta página">Puede que el link esté mal escrito.</Falla>;
@@ -63,7 +63,7 @@ function Buscar({ barbero }: { barbero: Barbero }) {
     <div className="franjas h-2.5" aria-hidden="true" />
     <main className="mx-auto max-w-[30rem] px-6 pb-12 pt-3 max-[350px]:px-4">
       <Link to={`/${barbero.slug}`} className="-ml-1.5 inline-flex min-h-12 items-center gap-1.5 pr-3 font-semibold text-suave hover:text-tinta"><ChevronLeft className="size-6" aria-hidden="true" /> {barbero.name}</Link>
-      <h1 className="titulo mt-4 text-[clamp(3.4rem,18vw,4.6rem)]">Mis turnos</h1>
+      <h1 className="titulo mt-4 text-[calc(clamp(3.4rem,18vw,4.6rem)*var(--talle))]">Mis turnos</h1>
       <form onSubmit={enviar} noValidate className="mt-6 space-y-2.5">
         <Campo etiqueta="El celular con el que reservaste" type="tel" inputMode="tel" autoComplete="tel" maxLength={25} value={tel} error={error} onChange={(e) => { setTel(e.target.value); setError(null); }} />
         <Boton type="submit" v={lista?.length ? "gris" : "lleno"} ocupado={buscando && !lista} className="w-full">Buscar</Boton>
@@ -74,7 +74,7 @@ function Buscar({ barbero }: { barbero: Barbero }) {
         {lista?.length === 0 && !aviso && <p className="rounded-canto bg-panel p-5 text-lg">No hay turnos próximos con ese número.</p>}
         {!!lista?.length && <div className="space-y-2.5">{lista.map((t) => (
           <div key={t.id} className="rounded-canto bg-panel p-4.5">
-            <p className="titulo text-[2.1rem]">{nombreDia(t.date, hoy)}, {hora(t.start_time)}</p>
+            <p className="titulo text-[calc(2.1rem*var(--talle))]">{mayuscula(nombreDia(t.date, hoy))}, {hora(t.start_time)}</p>
             <p className="mt-1.5 text-suave">{mayuscula(t.service_name)}{t.is_fixed && ". Es tu turno fijo de todas las semanas"}</p>
             {preguntar === t.id ? (
               <div className="mt-4 space-y-3.5">

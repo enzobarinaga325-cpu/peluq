@@ -1,16 +1,16 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Camera, RotateCw, Trash2 } from "lucide-react";
 import { Avatar, Boton, Campo, MensajeError, Portada } from "@/components/ui";
-import { Colores } from "@/components/Colores";
 import { Nombre } from "@/components/Nombre";
 import { Poste } from "@/components/Poste";
 import { avisar } from "@/components/Avisos";
 import { NoSePudo, refrescarBase } from "@/lib/datos";
-import { FRANJAS, FRANJA_DE_SIEMPRE } from "@/lib/franja";
+import { DISENOS, disenoDe } from "@/lib/diseno";
 import { girada } from "@/lib/foto";
 import { borrarFoto, guardarBarbero, subirFoto } from "@/lib/fotos";
 import { enlaceDe } from "@/lib/formato";
 import { celular, telefonoLindo } from "@/lib/telefono";
+import { Imagen } from "@/pages/publico/Cabecera";
 import { useTitulo } from "@/lib/useTitulo";
 import { Cuerpo, Encabezado } from "../Encabezado";
 import { useAccion, usePanel } from "../contexto";
@@ -20,6 +20,7 @@ const SUBTITULO = "titulo text-[2.1rem]";
 export function MiPagina() {
   useTitulo("Mi página");
   const { base: { barbero } } = usePanel();
+  const diseno = disenoDe(barbero), { gris } = DISENOS[diseno];
   return (
     <>
       <Encabezado titulo="Mi página" volver="/panel/ajustes" />
@@ -27,11 +28,15 @@ export function MiPagina() {
         <div className="grid min-w-0 gap-11">
           <section>
             <h2 className={SUBTITULO}>La portada</h2>
-            <p className="mb-4 mt-1.5 text-suave">Una foto tuya, del local o de un corte. Se pone sola en blanco y negro.</p>
+            <p className="mb-4 mt-1.5 text-suave">Una foto tuya, del local o de un corte. {gris ? "Se pone sola en blanco y negro." : "En tu página va en colores."}</p>
             <div className="relative flex h-68 items-end gap-4 overflow-hidden rounded-[18px] p-5">
-              <Portada url={barbero.background_url} fundido="58%" />
-              <Nombre como="p" texto={barbero.name} tope={64} alto={130} className="relative" />
-              <Poste ancho={22} alto={84} gira className="relative" />
+              {gris ? (
+                <>
+                  <Portada url={barbero.background_url} fundido="58%" />
+                  <Nombre como="p" texto={barbero.name} tope={64} alto={130} className="relative" />
+                  <Poste ancho={22} alto={84} gira className="relative" />
+                </>
+              ) : <Imagen diseno={diseno} url={barbero.background_url} className="absolute inset-0" />}
             </div>
             <Botones tipo="portada" campo="background_url" />
           </section>
@@ -40,7 +45,6 @@ export function MiPagina() {
             <div><h2 className={SUBTITULO}>Tu logo</h2><p className="mt-1.5 text-suave">Va en un círculo, arriba de todo.</p></div>
             <div className="col-span-2"><Botones tipo="logo" campo="logo_url" /></div>
           </section>
-          <Color />
         </div>
         <Datos key={barbero.id} />
       </Cuerpo>
@@ -63,20 +67,6 @@ function Botones({ tipo, campo }: { tipo: "logo" | "portada"; campo: "logo_url" 
       {url && <Boton v="gris" chico className={CHICO} disabled={ocupado} onClick={() => hacer(async () => { await guardar(null, "Sacaste la foto.")(); borrarFoto(id, url); })}><Trash2 className="size-5" aria-hidden="true" /> Sacar</Boton>}
       <input ref={entrada} type="file" accept="image/*" className="hidden" aria-label={tipo === "logo" ? "Elegir tu logo" : "Elegir la foto de portada"} onChange={(e) => { elegir(e.target.files?.[0]); e.target.value = ""; }} />
     </div>
-  );
-}
-
-/** Se elige y se ve al instante, porque el panel usa el mismo color que la página. */
-function Color() {
-  const { id, base: { barbero } } = usePanel();
-  const { ocupado, hacer } = useAccion();
-  const actual = barbero.color && FRANJAS[barbero.color] ? barbero.color : FRANJA_DE_SIEMPRE;
-  return (
-    <section>
-      <h2 className={SUBTITULO}>Tu poste</h2>
-      <p className="mb-4 mt-1.5 text-suave">Es el único color de tu página. Elegí el que va con tu local.</p>
-      <Colores valor={actual} ocupado={ocupado} cambiar={(k) => k !== actual && hacer(async () => { await guardarBarbero(id, { color: k }); await refrescarBase(id); })} />
-    </section>
   );
 }
 

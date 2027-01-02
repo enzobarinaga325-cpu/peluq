@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Calendar, ChevronRight, MapPin, MessageCircle } from "lucide-react";
-import { Avatar, Boton, Calendario, Campo, Cargando, ENLACE, Falla, Portada, cx, estiloBoton } from "@/components/ui";
+import { Avatar, Boton, Calendario, Campo, Cargando, ENLACE, Falla, cx, estiloBoton } from "@/components/ui";
 import { Marca } from "@/components/Marca";
-import { Nombre } from "@/components/Nombre";
 import { Poste } from "@/components/Poste";
 import { Instagram } from "@/components/iconos";
 import { DIAS_ADELANTE, ErrorBase, cargarPagina, misTurnos, ocupadosDesdeHoy, reservar, type DatosPagina } from "@/lib/publico";
 import { cuantos, minutos, plata } from "@/lib/formato";
-import { useFranja } from "@/lib/franja";
+import { LetraDeTitulos, DISENOS, disenoDe, esDiseno, useDiseno } from "@/lib/diseno";
 import { DIAS, aHora, aMin, ahora, diaSemana, diasEntre, fechaLarga, hora, mayuscula, nombreDia, numeroDia, sumarDias } from "@/lib/tiempo";
 import { horariosLibres, ocupadosDe, tramosDelDia } from "@/lib/turnos";
 import { celular, enlaceWhatsapp } from "@/lib/telefono";
@@ -17,23 +16,34 @@ import { olvidar, recordar, recuerdo } from "@/lib/recuerdo";
 import { useCarga } from "@/lib/usoCarga";
 import { useTitulo } from "@/lib/useTitulo";
 import type { Barbero, Service } from "@/lib/types";
+import { FORMAS, instagramDe, mapaDe, type Atencion } from "./Cabecera";
 import { Listo, type Reservado } from "./Listo";
 
 /** "dudoso": se cortó internet al reservar y no se sabe si quedó. No se muestra hasta confirmarlo con la base. */
 export type TurnoGuardado = { fecha: string; hora: string; telefono: string; dudoso?: true };
 export type ClienteGuardado = { nombre: string; telefono: string };
 export const claveTurno = (id: string) => `turno:${id}`;
+export type Aspecto = { diseno?: string | null; color?: string | null };
+export const claveAspecto = (slug: string) => `aspecto:${slug.toLowerCase()}`;
 
 /** La página de un peluquero: su foto, sus horarios y la reserva en una sola pantalla. */
 export function Pagina() {
   const { slug = "" } = useParams();
   const { datos, error, cargar, setDatos } = useCarga(() => cargarPagina(slug), [slug]);
   const pagina = datos && "barbero" in datos ? datos : null;
-  useFranja(pagina?.barbero);
+  // "?diseno=" es la muestra que abre el panel para ver un diseño antes de elegirlo.
+  const pedido = useSearchParams()[0].get("diseno"), muestra = esDiseno(pedido) ? { diseno: pedido } : null;
+  const aspecto = pagina ? { ...pagina.barbero, ...muestra } : { ...recuerdo<Aspecto>(claveAspecto(slug)), ...muestra };
+  const diseno = useDiseno(aspecto);
   useTitulo(pagina ? `Turnos con ${pagina.barbero.name}` : "Sacá tu turno");
-  useEffect(() => { if (pagina) recordar("peluquero", { slug: pagina.barbero.slug, nombre: pagina.barbero.name }); }, [pagina?.barbero.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!pagina || muestra) return;
+    const { slug, name, diseno, color } = pagina.barbero;
+    recordar("peluquero", { slug, nombre: name });
+    recordar(claveAspecto(slug), { diseno, color } satisfies Aspecto); // la próxima vez ya carga con sus colores
+  }, [pagina?.barbero.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (pagina) return <Reserva key={pagina.barbero.id} datos={pagina} actualizar={async () => { const ocupados = await ocupadosDesdeHoy(pagina.barbero.id); setDatos((d) => (d && "barbero" in d ? { ...d, ocupados } : d)); }} />;
+  if (pagina) return <LetraDeTitulos value={DISENOS[diseno].letra}><Reserva key={pagina.barbero.id} datos={{ ...pagina, barbero: { ...pagina.barbero, diseno } }} muestra={!!muestra} actualizar={async () => { const ocupados = await ocupadosDesdeHoy(pagina.barbero.id); setDatos((d) => (d && "barbero" in d ? { ...d, ocupados } : d)); }} /></LetraDeTitulos>;
   if (error) return <Falla titulo="No hay conexión" probar={cargar}>No pudimos cargar los horarios. Fijate si tenés señal.</Falla>;
   if (datos && "mudado" in datos) return <Navigate to={`/${datos.mudado}`} replace />;
   if (datos === null) return <Falla titulo="No encontramos esta página">Puede que el link esté mal escrito. Pedíselo de nuevo a tu peluquero.</Falla>;
@@ -42,7 +52,7 @@ export function Pagina() {
 
 type Reloj = { hoy: string; min: number };
 
-function Reserva({ datos, actualizar }: { datos: DatosPagina; actualizar: () => Promise<void> }) {
+function Reserva({ datos, actualizar, muestra }: { datos: DatosPagina; actualizar: () => Promise<void>; muestra: boolean }) {
   const { barbero, servicios } = datos;
   const nav = useNavigate();
   const listo = (useLocation().state as { listo?: Reservado } | null)?.listo;
@@ -63,27 +73,31 @@ function Reserva({ datos, actualizar }: { datos: DatosPagina; actualizar: () => 
   }, []);
 
   if (listo) return <Listo barbero={barbero} turno={listo} />;
+  const { Cabecera, Arriba, hoja } = FORMAS[disenoDe(barbero)], arriba = { barbero, atencion: atencion(datos, reloj) };
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-2">
-      <Cabecera datos={datos} reloj={reloj} />
-      <div className="mx-auto w-full max-w-[30rem] animate-aparecer px-6 pb-10 [animation-delay:0.1s] max-[350px]:px-4 lg:self-center lg:py-14">
-        <TurnoPropio datos={datos} reloj={reloj} />
-        <main>
-          {barbero.paused || !servicios.length ? (
-            <p className="rounded-canto bg-panel p-5 text-lg">{barbero.paused ? `Por ahora ${barbero.name} no está tomando turnos por acá.` : `${barbero.name} todavía no cargó sus servicios.`}{barbero.phone && " Escribile por WhatsApp para coordinar."}</p>
-          ) : (
-            <Formulario datos={datos} reloj={reloj} actualizar={actualizar}
-              listo={(r) => { nav(".", { state: { listo: r } }); window.scrollTo(0, 0); actualizar().catch(() => {}); }} />
-          )}
-        </main>
-        <Pie datos={datos} />
+      <Cabecera {...arriba} />
+      <div className={cx("relative lg:flex lg:flex-col lg:justify-center", hoja)}>
+        <div className="relative mx-auto w-full max-w-[30rem] animate-aparecer px-6 pb-10 [animation-delay:0.1s] max-[350px]:px-4 lg:py-14">
+          {Arriba && <Arriba {...arriba} />}
+          <TurnoPropio datos={datos} reloj={reloj} />
+          <main>
+            {barbero.paused || !servicios.length ? (
+              <p className="rounded-canto bg-panel p-5 text-lg">{barbero.paused ? `Por ahora ${barbero.name} no está tomando turnos por acá.` : `${barbero.name} todavía no cargó sus servicios.`}{barbero.phone && " Escribile por WhatsApp para coordinar."}</p>
+            ) : (
+              <Formulario datos={datos} reloj={reloj} actualizar={actualizar} muestra={muestra}
+                listo={(r) => { nav(".", { state: { listo: r } }); window.scrollTo(0, 0); actualizar().catch(() => {}); }} />
+            )}
+          </main>
+          <Pie datos={datos} />
+        </div>
       </div>
     </div>
   );
 }
 
 /** ¿Está atendiendo? Si no, cuándo vuelve. */
-function atencion(datos: DatosPagina, { hoy, min }: Reloj): { texto: string; abierto?: true } {
+function atencion(datos: DatosPagina, { hoy, min }: Reloj): Atencion {
   const de = (f: string) => tramosDelDia(f, datos.horarios, datos.excepciones);
   const tramos = de(hoy);
   if (tramos.some((t) => min >= t.de && min < t.a)) return { texto: `Hoy atiende hasta las ${hora(tramos[tramos.length - 1].a)}`, abierto: true };
@@ -94,37 +108,6 @@ function atencion(datos: DatosPagina, { hoy, min }: Reloj): { texto: string; abi
     if (t) return { texto: `Atiende ${i === 1 ? "mañana" : `el ${nombreDia(sumarDias(hoy, i), hoy)}`} desde las ${hora(t.de)}` };
   }
   return { texto: "Por ahora no atiende" };
-}
-
-const instagramDe = (b: Barbero) => { const u = b.instagram?.replace(/^@/, ""); return u ? { usuario: u, url: `https://instagram.com/${u}` } : null; };
-const mapaDe = (b: Barbero) => b.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}` : null;
-
-/** Su foto, su nombre enorme y el poste, que gira si está atendiendo. */
-function Cabecera({ datos, reloj }: { datos: DatosPagina; reloj: Reloj }) {
-  const { barbero } = datos;
-  const { texto, abierto } = atencion(datos, reloj);
-  const insta = instagramDe(barbero), mapa = mapaDe(barbero);
-  const redondo = "flex size-12 items-center justify-center rounded-full bg-[#0a0a0a]/70 text-white transition-colors hover:bg-[#0a0a0a] [&>svg]:size-5.5";
-  return (
-    <header id="portada" className="relative lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
-      <Portada url={barbero.background_url} />
-      <span aria-hidden="true" className="absolute inset-y-0 right-0 w-44 bg-linear-to-r from-transparent to-fondo max-lg:hidden" />
-      <div className="relative flex items-start justify-between px-5 pt-5 lg:p-9">
-        <span className="min-h-14">{barbero.logo_url && <Avatar nombre={barbero.name} url={barbero.logo_url} className="size-14 lg:size-18" />}</span>
-        <span className="flex gap-2.5">
-          {insta && <a href={insta.url} target="_blank" rel="noreferrer" aria-label={`Instagram: ${insta.usuario}`} className={redondo}><Instagram /></a>}
-          {mapa && <a href={mapa} target="_blank" rel="noreferrer" aria-label={`Cómo llegar: ${barbero.address}`} className={redondo}><MapPin aria-hidden="true" /></a>}
-        </span>
-      </div>
-      <div className="aire relative flex items-end gap-4 px-6 max-[350px]:px-4 lg:mt-auto lg:px-9">
-        <Nombre texto={barbero.name} tope={104} className="lg:hidden" />
-        <Nombre texto={barbero.name} tope={168} lugar={480} className="max-lg:hidden" como="p" />
-        <Poste ancho={30} alto={barbero.name.trim().includes(" ") ? 136 : 100} gira={abierto} className="mb-0.5 lg:hidden" />
-        <Poste ancho={50} alto={barbero.name.trim().includes(" ") ? 226 : 160} gira={abierto} className="mb-1.5 mr-10 max-lg:hidden" />
-      </div>
-      <p className="relative px-6 pb-6 pt-4 text-lg max-[350px]:px-4 lg:px-9 lg:pb-10 lg:pt-6 lg:text-2xl">{texto}</p>
-    </header>
-  );
 }
 
 /** Si ya reservó desde este teléfono, su turno es lo primero que ve. */
@@ -147,10 +130,10 @@ function TurnoPropio({ datos: { barbero }, reloj }: { datos: DatosPagina; reloj:
     <Link to="mis-turnos" className="blanca mb-2.5 flex items-center gap-4 rounded-canto py-4 pl-4.5 pr-5 transition-[scale] active:scale-[0.99]">
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold text-suave">Ya tenés turno</span>
-        <span className="titulo mt-1.5 block text-[2rem]">{nombreDia(turno.fecha, reloj.hoy)}, {hora(turno.hora)}</span>
+        <span className="titulo mt-1.5 block text-[calc(2rem*var(--talle))]">{mayuscula(nombreDia(turno.fecha, reloj.hoy))}, {hora(turno.hora)}</span>
         <span className={cx(ENLACE, "mt-1.5 block")}>Ver o cancelar</span>
       </span>
-      <Poste ancho={17} alto={62} />
+      <Poste ancho={17} alto={62} className="solo-negro" />
     </Link>
   );
 }
@@ -167,7 +150,7 @@ const cuando = (f: string, hoy: string, min: number) => {
   return n === 0 || n === 1 ? `${n ? "mañana" : "hoy"} a las ${hora(min)}` : `${DIAS[diaSemana(f)]} ${numeroDia(f)}, ${hora(min)}`;
 };
 
-function Formulario({ datos, reloj, actualizar, listo }: { datos: DatosPagina; reloj: Reloj; actualizar: () => Promise<void>; listo: (r: Reservado) => void }) {
+function Formulario({ datos, reloj, actualizar, listo, muestra }: { datos: DatosPagina; reloj: Reloj; actualizar: () => Promise<void>; listo: (r: Reservado) => void; muestra: boolean }) {
   const { barbero, servicios } = datos;
   const antes = useMemo(() => recuerdo<ClienteGuardado>("cliente"), []);
   const [servicioId, setServicioId] = useState(servicios[0].id);
@@ -209,6 +192,7 @@ function Formulario({ datos, reloj, actualizar, listo }: { datos: DatosPagina; r
   async function enviar(e: FormEvent) {
     e.preventDefault();
     if (enviando) return;
+    if (muestra) return setErrores({ envio: "Esto es una muestra del diseño: acá no se reserva." });
     const limpio = nombre.trim().replace(/\s+/g, " ");
     const numero = celular(tel, barbero.phone);
     const err = {
@@ -260,7 +244,7 @@ function Formulario({ datos, reloj, actualizar, listo }: { datos: DatosPagina; r
       <div ref={encabezado} className="mt-7">
         <Calendario valor={fecha} cambiar={cambiarDia} min={reloj.hoy} max={ultimo} etiqueta={`Día: ${fechaLarga(fecha)}. Cambiar`}>
           <span aria-hidden="true" className="flex items-center gap-3">
-            <span className="titulo min-w-0 flex-1 text-[2.15rem]">{diaEscrito(fecha, reloj.hoy)}</span>
+            <span className="titulo min-w-0 flex-1 text-[calc(2.15rem*var(--talle))]">{diaEscrito(fecha, reloj.hoy)}</span>
             <span className="flex size-13 shrink-0 items-center justify-center rounded-campo bg-realce"><Calendar className="size-6.5" /></span>
           </span>
         </Calendario>
@@ -277,7 +261,7 @@ function Formulario({ datos, reloj, actualizar, listo }: { datos: DatosPagina; r
                   <span className="col-span-full text-suave">{nombreMomento}</span>
                   {grupo.map((h) => (
                     <button key={h} type="button" role="radio" aria-checked={elegida === h} onClick={() => elegirHora(h)}
-                      className={cx("numero min-h-15.5 rounded-campo text-[25px] transition-[scale,background-color] active:scale-95", elegida === h ? "bg-tinta text-fondo" : "bg-panel hover:bg-realce")}>{hora(h)}</button>
+                      className={cx("numero hora min-h-15.5 rounded-campo text-[25px] transition-[scale,background-color] active:scale-95", elegida === h ? "elegida bg-boton text-en-boton" : "bg-panel hover:bg-realce")}>{hora(h)}</button>
                   ))}
                 </div>
               );
@@ -304,7 +288,7 @@ function Formulario({ datos, reloj, actualizar, listo }: { datos: DatosPagina; r
         {errores.envio && <p role="alert" className="pt-2 font-semibold text-mal">{errores.envio}</p>}
       </div>
       {/* Con la hora elegida, el botón queda siempre a mano abajo de la pantalla. */}
-      <div className={cx("-mx-6 px-6 pb-2 pt-5 max-[350px]:-mx-4 max-[350px]:px-4", elegida !== null && "sticky bottom-0 z-10 bg-gradient-to-t from-fondo from-70% to-transparent pb-[max(1rem,env(safe-area-inset-bottom))]")}>
+      <div className={cx("-mx-6 px-6 pb-2 pt-5 max-[350px]:-mx-4 max-[350px]:px-4", elegida !== null && "zocalo sticky bottom-0 z-10 bg-gradient-to-t from-fondo from-70% to-transparent pb-[max(1rem,env(safe-area-inset-bottom))]")}>
         <Boton type="submit" ocupado={enviando} className="w-full px-3 text-[clamp(16px,4.9vw,19px)]">{enviando ? "Reservando" : elegida === null ? "Reservar" : `Reservar ${cuando(fecha, reloj.hoy, elegida)}`}</Boton>
       </div>
     </form>
@@ -323,7 +307,7 @@ function Barra({ barbero, detalle }: { barbero: Barbero; detalle: string }) {
   }, []);
   if (!abajo) return null;
   return (
-    <div aria-hidden="true" className="fixed inset-x-0 top-0 z-20 animate-bajar bg-fondo lg:hidden">
+    <div aria-hidden="true" className="barra fixed inset-x-0 top-0 z-20 animate-bajar bg-fondo lg:hidden">
       <div className="franjas h-2.5" />
       <div className="mx-auto flex max-w-[30rem] items-center gap-3 px-6 py-2.5 max-[350px]:px-4">
         <Avatar nombre={barbero.name} url={barbero.logo_url} className="size-10" />
@@ -338,7 +322,7 @@ function Servicios({ lista, elegido, elegir }: { lista: Service[]; elegido: Serv
   const datosDe = (s: Service) => (
     <>
       <span className="min-w-0 flex-1"><span className="block text-xl font-bold leading-tight">{mayuscula(s.name)}</span><span className="block text-[15px] text-suave">{s.duration_minutes < 60 ? `${s.duration_minutes} minutos` : minutos(s.duration_minutes)}</span></span>
-      <span className="titulo text-[2rem] tracking-normal">{plata(s.price)}</span>
+      <span className="titulo text-[calc(2rem*var(--talle))] tracking-normal">{plata(s.price)}</span>
     </>
   );
   const caja = "flex min-h-18 items-center gap-4 rounded-canto px-4.5 py-3.5";
@@ -347,7 +331,7 @@ function Servicios({ lista, elegido, elegir }: { lista: Service[]; elegido: Serv
     <fieldset className="space-y-2">
       <legend className="mb-2.5 text-suave">¿Qué te hacés?</legend>
       {lista.map((s) => (
-        <label key={s.id} className={cx(caja, "cursor-pointer transition-[scale] active:scale-[0.99] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white", s.id === elegido.id ? "blanca" : "bg-panel")}>
+        <label key={s.id} className={cx(caja, "cursor-pointer transition-[scale] active:scale-[0.99] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-tinta", s.id === elegido.id ? "blanca" : "bg-panel")}>
           <input type="radio" name="servicio" className="sr-only" checked={s.id === elegido.id} onChange={() => elegir(s.id)} />
           {datosDe(s)}
         </label>

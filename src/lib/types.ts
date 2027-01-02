@@ -13,6 +13,8 @@ export type Barbero = {
   address?: string | null;
   instagram?: string | null;
   paused?: boolean | null;
+  // Llega con supabase_diseno.sql: cómo se ve su página (lib/diseno.ts).
+  diseno?: string | null;
 };
 
 export type Service = {

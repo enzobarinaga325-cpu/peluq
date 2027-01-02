@@ -27,8 +27,9 @@ Hacen falta dos datos en `.env.local`: `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBL
 
 1. **La base.** Primero va `supabase_zenka_urgente.sql` (la copia de los turnos y la puerta de `busy_slots` cerrada; no cambia nada más) y después `supabase_zenka.sql`. Si cambió, se corre entero en el editor SQL de Supabase. Se puede correr las veces que haga falta. Primero guarda una copia de los turnos y, si al final falta o cambió alguno, deshace todo.
 2. **La suscripción.** `supabase_suscripcion.sql`, igual de cuidadosa: si falta un turno, deshace todo. Después de publicar las funciones va `supabase_suscripcion_tarea.sql`, que programa la revisión de las 9 de la mañana.
-3. **Las funciones**, en `supabase/functions`: `cuentas` crea cuentas y cambia contraseñas, y `suscripcion` habla con Mercado Pago. Van sin verificación de JWT: los permisos se controlan adentro.
-4. **La página.** Al subir a `main`, Cloudflare la publica sola. Conviene hacerlo con la peluquería cerrada.
+3. **Los diseños.** `supabase_diseno.sql` agrega la columna donde cada peluquero guarda su diseño. Mientras no esté, la página anda igual y el panel no ofrece diseños.
+4. **Las funciones**, en `supabase/functions`: `cuentas` crea cuentas y cambia contraseñas, y `suscripcion` habla con Mercado Pago. Van sin verificación de JWT: los permisos se controlan adentro.
+5. **La página.** Al subir a `main`, Cloudflare la publica sola. Conviene hacerlo con la peluquería cerrada.
 
 Los demás archivos `supabase_*.sql` son la historia de la base: ya se corrieron y no hay que repetirlos.
 

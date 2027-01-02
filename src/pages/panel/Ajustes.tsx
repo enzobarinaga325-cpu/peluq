@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, Navigate, Route, Routes } from "react-router-dom";
-import { CalendarX2, ChevronRight, Clock, Copy, ExternalLink, QrCode, Scissors, Share2, Store, UserRound, type LucideIcon } from "lucide-react";
+import { CalendarX2, ChevronRight, Clock, Copy, ExternalLink, Palette, QrCode, Scissors, Share2, Store, UserRound, type LucideIcon } from "lucide-react";
 import { Avatar, Boton, cx, estiloBoton } from "@/components/ui";
 import { Nombre } from "@/components/Nombre";
 import { avisar } from "@/components/Avisos";
@@ -8,12 +8,14 @@ import { cuantos, plata } from "@/lib/formato";
 import { comoEsta, estadoDe } from "@/lib/plan";
 import { DIAS, SEMANA, hora, mayuscula, nombreDia } from "@/lib/tiempo";
 import { useTitulo } from "@/lib/useTitulo";
+import { DISENOS, disenoDe } from "@/lib/diseno";
 import type { Base } from "@/lib/datos";
 import { Cuerpo, Encabezado } from "./Encabezado";
 import { usePanel } from "./contexto";
 import { MiPagina } from "./ajustes/MiPagina";
 import { Servicios } from "./ajustes/Servicios";
 import { Horarios } from "./ajustes/Horarios";
+import { PantallaDiseno } from "./ajustes/Diseno";
 import { DiasCerrados } from "./ajustes/DiasCerrados";
 import { Cartel } from "./ajustes/Cartel";
 import { Cuenta } from "./ajustes/Cuenta";
@@ -23,6 +25,7 @@ export function Ajustes() {
     <Routes>
       <Route index element={<Indice />} />
       <Route path="pagina" element={<MiPagina />} />
+      <Route path="diseno" element={<PantallaDiseno />} />
       <Route path="servicios" element={<Servicios />} />
       <Route path="horarios" element={<Horarios />} />
       <Route path="cerrados" element={<DiasCerrados />} />
@@ -77,7 +80,8 @@ function Indice() {
           </div>
         </section>
         <ul className="lista mt-4">
-          {fila("pagina", Store, "Mi página", "Foto, poste, WhatsApp y dirección")}
+          {fila("pagina", Store, "Mi página", "Foto, logo, WhatsApp y dirección")}
+          {fila("diseno", Palette, "Diseño", "diseno" in barbero ? `${DISENOS[disenoDe(barbero)].nombre}. Elegí entre ${Object.keys(DISENOS).length}` : "El color de tu poste")}
           {fila("servicios", Scissors, "Servicios y precios", activos.length === 1 ? `${mayuscula(activos[0].name)}, ${plata(activos[0].price)}` : activos.length ? cuantos(activos.length, "servicio", "servicios") : "Todavía no cargaste ninguno")}
           {fila("horarios", Clock, "Horarios", resumenHorarios(horarios))}
           {fila("cerrados", CalendarX2, "Días cerrados y vacaciones", cerrado ? `Próximo: ${nombreDia(cerrado.date, hoy)}` : "Ninguno por ahora")}

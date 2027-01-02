@@ -6,6 +6,11 @@
  * La letra es Mona Sans recortada (licencia OFL, en src/letra): por la licencia lleva otro nombre.
  */
 @font-face { font-family: "Zenka"; src: url("./letra/zenka.woff2") format("woff2"); font-weight: 500 900; font-stretch: 75% 100%; font-display: block; }
+/* Los títulos de los otros diseños (lib/diseno.ts). Cada una se baja solo si la página la usa. */
+@font-face { font-family: "Zenka Ancha"; src: url("./letra/zenka-ancha.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
+@font-face { font-family: "Zenka Clara"; src: url("./letra/zenka-clara.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
+@font-face { font-family: "Zenka Afiche"; src: url("./letra/zenka-afiche.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
+@font-face { font-family: "Zenka Salon"; src: url("./letra/zenka-salon.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
 @font-face { font-family: "Zenka Alta"; src: url("./letra/zenka-alta.woff2") format("woff2"); font-display: block; } /* solo para dibujar el cartel */
 
 :root {
@@ -22,6 +27,11 @@
   --ojo: #ffb84d;
   --mal: #ff7a70;
   --franja: #e5202b;
+  --boton: var(--tinta);
+  --en-boton: var(--fondo);
+  --canto: 14px;
+  --esquina: 12px;
+  --talle: 1; /* cuánto se achica un título cuando la letra es más ancha */
 }
 
 @theme inline {
@@ -38,11 +48,13 @@
   --color-ojo: var(--ojo);
   --color-mal: var(--mal);
   --color-franja: var(--franja);
+  --color-boton: var(--boton);
+  --color-en-boton: var(--en-boton);
   --color-black: #000;
   --color-white: #fff;
   --font-sans: "Zenka", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --radius-canto: 14px;
-  --radius-campo: 12px;
+  --radius-canto: var(--canto);
+  --radius-campo: var(--esquina);
   --radius-hoja: 26px;
   --animate-subir: subir 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-bajar: bajar 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -77,7 +89,7 @@
   .poste-gira { animation: girar 2.6s linear infinite; }
 
   /* Una tarjeta blanca, para lo que importa ahora. Adentro, los colores se dan vuelta. */
-  .blanca { --fondo: #fff; --panel: #f1f1f1; --realce: #e9e9e9; --campo: #f1f1f1; --linea: #dcdcdc; --borde: #767676; --tinta: #0a0a0a; --suave: #5c5c5c; --bien: #11703a; --ojo: #8a5200; --mal: #c0231b; background: #fff; color: #0a0a0a; }
+  .blanca { --fondo: #fff; --panel: #f1f1f1; --realce: #e9e9e9; --campo: #f1f1f1; --linea: #dcdcdc; --borde: #767676; --tinta: #0a0a0a; --suave: #5c5c5c; --bien: #11703a; --ojo: #8a5200; --mal: #c0231b; --boton: var(--tinta); --en-boton: var(--fondo); background: #fff; color: #0a0a0a; }
   /* Lo que se abre por encima va un tono más claro, para que se despegue del fondo. */
   .encima { --realce: #2b2b2b; --campo: #262626; --linea: #333; --borde: #808080; }
 
@@ -106,6 +118,48 @@
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/*
+ * Los otros diseños de la página del cliente. El atributo lo pone useDiseno en <html>, y la muestra del panel en su propia caja.
+ * Acá van los colores, las formas y la letra; cómo se acomoda la foto y el nombre está en pages/publico/Cabecera.tsx.
+ * Van fuera de las capas para ganarle a las clases sueltas.
+ */
+[data-diseno] { --boton: var(--tinta); --en-boton: var(--fondo); --elegido: var(--boton); --en-elegido: var(--en-boton); }
+[data-diseno] :is(.franjas, .solo-negro) { display: none; }
+[data-diseno] .barra { border-bottom: 1px solid var(--linea); }
+[data-diseno] .numero { font-weight: 700; font-stretch: 100%; letter-spacing: -0.02em; font-size: 1.32rem; }
+
+[data-diseno="neon"] { --fondo: #0a090a; --panel: #181517; --realce: #262124; --campo: #181517; --linea: #322b2e; --suave: #b3a9ac; --canto: 22px; --esquina: 20px; --talle: 0.72; --tubo: color-mix(in srgb, var(--franja) 22%, #fff); }
+[data-diseno="neon"] .titulo:not(.marca) { font-family: "Zenka Ancha"; font-weight: 400; font-stretch: 100%; text-transform: none; letter-spacing: -0.035em; }
+[data-diseno="neon"] .tubo { border: 2.5px solid var(--tubo); box-shadow: 0 0 8px 1px var(--franja), 0 0 30px 4px color-mix(in srgb, var(--franja) 60%, transparent), 0 0 90px 10px color-mix(in srgb, var(--franja) 34%, transparent), inset 0 0 12px var(--franja); }
+[data-diseno="neon"] :is(.elegida, .blanca) { --suave: #ddd3d5; background: color-mix(in srgb, var(--franja) 15%, #0a090a); color: #fff; outline: 2.5px solid var(--tubo); outline-offset: -2.5px; box-shadow: 0 0 8px var(--franja), 0 0 28px color-mix(in srgb, var(--franja) 60%, transparent), inset 0 0 18px color-mix(in srgb, var(--franja) 65%, transparent); }
+[data-diseno="neon"] .blanca { --fondo: #0a090a; --tinta: #fff; }
+[data-diseno="neon"] .lleno:not(:disabled) { border-radius: 99px; box-shadow: 0 0 14px color-mix(in srgb, var(--franja) 80%, transparent), 0 0 54px color-mix(in srgb, var(--franja) 48%, transparent); }
+
+[data-diseno="vidrio"] { --fondo: #100e0d; --panel: rgb(255 255 255 / 0.13); --realce: rgb(255 255 255 / 0.2); --campo: rgb(255 255 255 / 0.13); --linea: rgb(255 255 255 / 0.18); --borde: rgb(255 255 255 / 0.55); --suave: rgb(255 255 255 / 0.8); --canto: 24px; --esquina: 20px; --talle: 0.86; }
+[data-diseno="vidrio"] .titulo:not(.marca) { font-weight: 800; font-stretch: 100%; text-transform: none; letter-spacing: -0.035em; }
+[data-diseno="vidrio"] .vidriera::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(160deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.03)), rgb(20 17 16 / 0.62); -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15), inset 0 1.5px 0 rgb(255 255 255 / 0.3), 0 14px 40px rgb(0 0 0 / 0.3); }
+[data-diseno="vidrio"] .zocalo { background: none; }
+[data-diseno="vidrio"] .zocalo .lleno:not(:disabled) { box-shadow: 0 10px 34px rgb(0 0 0 / 0.5); }
+[data-diseno="vidrio"] :is(.hora, .lleno) { border-radius: 99px; }
+
+[data-diseno="claro"] { color-scheme: light; --fondo: #fff; --panel: #f4f3f1; --realce: #e9e7e4; --campo: #f4f3f1; --linea: #e3e0dc; --borde: #85807a; --tinta: #161412; --suave: #66605a; --bien: #11703a; --ojo: #8a5200; --mal: #b8201a; --canto: 20px; --esquina: 16px; }
+[data-diseno="claro"] .titulo:not(.marca) { font-family: "Zenka Clara"; font-weight: 400; font-stretch: 100%; text-transform: none; letter-spacing: -0.03em; }
+
+[data-diseno="afiche"] { --canto: 0px; --esquina: 0px; --talle: 0.94; }
+[data-diseno="afiche"] .titulo:not(.marca) { font-family: "Zenka Afiche"; font-weight: 400; font-stretch: 100%; text-transform: uppercase; letter-spacing: 0; }
+[data-diseno="afiche"] .numero { font-family: "Zenka Afiche"; font-weight: 400; font-size: 1.6rem; letter-spacing: 0.01em; }
+[data-diseno="afiche"] .iniciales { border-radius: 0; }
+
+[data-diseno="salon"] { color-scheme: light; --panel: #fff; --campo: #fff; --bien: #11703a; --ojo: #8a5200; --mal: #b8201a; --canto: 26px; --esquina: 24px; --talle: 0.94; }
+[data-diseno="salon"] .titulo:not(.marca) { font-family: "Zenka Salon"; font-weight: 400; font-stretch: 100%; text-transform: none; letter-spacing: -0.015em; }
+[data-diseno="salon"] .numero { font-weight: 600; font-size: 1.22rem; }
+[data-diseno="salon"] :is(.hora, .lleno) { border-radius: 99px; }
+
+/* La tarjeta de lo elegido va del color de los botones. */
+[data-diseno]:not([data-diseno="neon"]) .blanca { --fondo: var(--elegido); --tinta: var(--en-elegido); --suave: var(--en-elegido); --borde: var(--en-elegido); background: var(--elegido); color: var(--en-elegido); }
+[data-diseno]:not([data-diseno="neon"]) .iniciales { background: var(--boton); }
+[data-diseno]:not([data-diseno="neon"]) .iniciales > span { color: var(--en-boton); }
 
 /* El cartel se imprime solo, sin el resto de la pantalla. */
 @media print {

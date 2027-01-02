@@ -36,7 +36,7 @@ export function Listo({ barbero, turno }: { barbero: Barbero; turno: Reservado }
           <p className="mt-4 text-lg">{barbero.name} te espera</p>
           <div className="blanca mt-6 rounded-[20px] px-5 pb-5 pt-5">
             <p className="text-lg font-bold">{/^(Hoy|Mañana)/i.test(cerca) ? `${mayuscula(cerca)}, ${fechaLarga(turno.fecha)}` : mayuscula(fechaLarga(turno.fecha))}</p>
-            <div className="mt-3 flex items-center justify-between gap-4"><p className="titulo text-[clamp(5.5rem,30vw,8.4rem)] leading-[0.8] tracking-[-0.02em]">{hora(turno.hora)}</p><Poste ancho={22} alto={78} /></div>
+            <div className="mt-3 flex items-center justify-between gap-4"><p className="titulo text-[calc(clamp(5.5rem,30vw,8.4rem)*var(--talle))] leading-[0.8] tracking-[-0.02em]">{hora(turno.hora)}</p><Poste ancho={22} alto={78} className="solo-negro" /></div>
             <p className="mt-4 text-suave">{mayuscula(turno.servicio)}, {minutos(turno.minutos)}, {plata(turno.precio)}</p>
             {barbero.address && <p className="text-suave">{barbero.address}</p>}
           </div>
